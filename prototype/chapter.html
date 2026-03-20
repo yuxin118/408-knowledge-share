@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>408随身记 - 线性表</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#0052D9',
+            'primary-light': '#ECF2FE',
+            'primary-dark': '#003CAB',
+            'td-gray': { 1: '#F3F3F3', 2: '#EEEEEE', 3: '#E7E7E7', 4: '#DCDCDC', 5: '#C5C5C5', 6: '#A6A6A6', 7: '#8B8B8B', 8: '#707070', 9: '#555555', 10: '#3C3C3C', 11: '#2C2C2C', 12: '#1D1D1D', 13: '#0F0F0F' },
+          },
+          fontFamily: { sans: ['"Noto Sans SC"', 'sans-serif'] }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Noto Sans SC', sans-serif; background: #F5F6F7; }
+    .knowledge-item { transition: background-color 0.15s ease; }
+    .knowledge-item:active { background-color: #F0F0F0; }
+  </style>
+</head>
+<body class="flex flex-col h-screen">
+  <!-- 顶部状态栏 -->
+  <div class="bg-white px-5 pt-3 pb-2">
+    <div class="flex items-center justify-between text-xs text-td-gray-8">
+      <span>9:41</span>
+      <div class="flex items-center gap-1">
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="4" width="3" height="8" rx="0.5"/><rect x="4.5" y="2.5" width="3" height="9.5" rx="0.5"/><rect x="9" y="1" width="3" height="11" rx="0.5"/><rect x="13" y="0" width="3" height="12" rx="0.5"/></svg>
+        <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><circle cx="8" cy="11" r="1.5"/></svg>
+        <svg width="25" height="12" viewBox="0 0 25 12" fill="currentColor"><rect x="0" y="0" width="22" height="12" rx="2" stroke="currentColor" stroke-width="1" fill="none"/><rect x="2" y="2" width="16" height="8" rx="1" fill="#34C759"/><rect x="23" y="3.5" width="2" height="5" rx="1"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 导航栏 -->
+  <div class="bg-white px-4 py-3 flex items-center border-b border-td-gray-2">
+    <div class="cursor-pointer p-1 -ml-1">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0F0F0F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </div>
+    <h1 class="flex-1 text-center text-base font-medium text-td-gray-13 -ml-6">第2章 · 线性表</h1>
+  </div>
+
+  <!-- 章节信息 -->
+  <div class="bg-white px-5 py-4 border-b border-td-gray-2">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+        <span class="text-primary font-bold text-lg">2</span>
+      </div>
+      <div>
+        <h2 class="text-sm font-medium text-td-gray-13">线性表</h2>
+        <p class="text-xs text-td-gray-6">共6个知识点 · 数据结构</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 知识点列表 -->
+  <div class="flex-1 overflow-y-auto pb-20">
+    <div class="px-4 pt-3 pb-2">
+      <span class="text-xs text-td-gray-6 font-medium">知识点列表</span>
+    </div>
+
+    <div class="bg-white mx-3 rounded-xl overflow-hidden">
+      <div class="knowledge-item flex items-center justify-between px-4 py-4 border-b border-td-gray-1 cursor-pointer">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+          <span class="text-sm text-td-gray-12 truncate">线性表的定义和基本操作</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5C5C5" stroke-width="2" class="flex-shrink-0 ml-2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="knowledge-item flex items-center justify-between px-4 py-4 border-b border-td-gray-1 cursor-pointer">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+          <span class="text-sm text-td-gray-12 truncate">顺序表的定义</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5C5C5" stroke-width="2" class="flex-shrink-0 ml-2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="knowledge-item flex items-center justify-between px-4 py-4 border-b border-td-gray-1 cursor-pointer">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+          <span class="text-sm text-td-gray-12 truncate">顺序表上基本操作的实现</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5C5C5" stroke-width="2" class="flex-shrink-0 ml-2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="knowledge-item flex items-center justify-between px-4 py-4 border-b border-td-gray-1 cursor-pointer">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+          <span class="text-sm text-td-gray-12 truncate">单链表的定义</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5C5C5" stroke-width="2" class="flex-shrink-0 ml-2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="knowledge-item flex items-center justify-between px-4 py-4 border-b border-td-gray-1 cursor-pointer">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+          <span class="text-sm text-td-gray-12 truncate">单链表上基本操作的实现</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5C5C5" stroke-width="2" class="flex-shrink-0 ml-2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+
+      <div class="knowledge-item flex items-center justify-between px-4 py-4 cursor-pointer">
+        <div class="flex items-center gap-3 flex-1 min-w-0">
+          <div class="w-2 h-2 rounded-full bg-primary flex-shrink-0"></div>
+          <span class="text-sm text-td-gray-12 truncate">双链表、循环链表和静态链表</span>
+        </div>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#C5C5C5" stroke-width="2" class="flex-shrink-0 ml-2"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航栏 -->
+  <div class="fixed bottom-0 left-0 right-0 bg-white border-t border-td-gray-2 px-6 pb-5 pt-2">
+    <div class="flex justify-around">
+      <div class="flex flex-col items-center cursor-pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#0052D9"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+        <span class="text-xs mt-1 text-primary font-medium">首页</span>
+      </div>
+      <div class="flex flex-col items-center cursor-pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="#A6A6A6"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        <span class="text-xs mt-1 text-td-gray-6">我的</span>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
