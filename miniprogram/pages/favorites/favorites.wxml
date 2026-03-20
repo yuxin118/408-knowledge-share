@@ -1,0 +1,39 @@
+<view class="page-container">
+  <t-navbar title="我的收藏" left-arrow bind:go-back="onNavBack" />
+
+  <!-- 收藏统计 -->
+  <view class="fav-stats" wx:if="{{favoriteItems.length > 0}}">
+    <text>共收藏 </text>
+    <text class="fav-stats__count">{{favoriteItems.length}}</text>
+    <text> 个知识点</text>
+  </view>
+
+  <!-- 收藏列表 -->
+  <scroll-view scroll-y class="scroll-content" wx:if="{{favoriteItems.length > 0}}" enhanced>
+    <view class="fav-list">
+      <view
+        class="fav-item"
+        wx:for="{{favoriteItems}}"
+        wx:key="id"
+        data-item="{{item}}"
+        bind:tap="onFavItemTap"
+        hover-class="fav-item--active"
+      >
+        <view class="fav-item__content">
+          <view class="fav-item__tags">
+            <t-tag size="small" variant="light" theme="{{item.tagTheme}}">{{item.subjectShort}}</t-tag>
+            <text class="fav-item__chapter">{{item.chapterLabel}}</text>
+          </view>
+          <view class="fav-item__name">{{item.name}}</view>
+        </view>
+        <t-icon name="star-filled" size="36rpx" color="#ED7B2F" />
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="empty-wrapper" wx:else>
+    <t-empty description="暂无收藏" image="collect" />
+    <view class="empty-tip">浏览知识点时点击星号即可收藏</view>
+  </view>
+</view>

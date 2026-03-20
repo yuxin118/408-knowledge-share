@@ -1,0 +1,35 @@
+<view class="page-container">
+  <t-navbar title="第{{chapterNum}}章 · {{chapterName}}" left-arrow bind:go-back="onNavBack" />
+
+  <!-- 章节信息 -->
+  <view class="chapter-header">
+    <view class="chapter-header__icon" style="background-color: {{subjectBgColor}};">
+      <text class="chapter-header__num" style="color: {{subjectColor}};">{{chapterNum}}</text>
+    </view>
+    <view class="chapter-header__info">
+      <view class="chapter-header__name">{{chapterName}}</view>
+      <view class="chapter-header__meta">共{{knowledgePoints.length}}个知识点 · {{subjectName}}</view>
+    </view>
+  </view>
+
+  <!-- 知识点列表 -->
+  <scroll-view scroll-y class="scroll-content" enhanced>
+    <view class="section-title">知识点列表</view>
+
+    <t-cell-group bordered="{{false}}" class="knowledge-list">
+      <t-cell
+        wx:for="{{knowledgePoints}}"
+        wx:key="id"
+        title="{{item.name}}"
+        arrow
+        hover
+        bordered="{{index < knowledgePoints.length - 1}}"
+        data-knowledge-id="{{item.id}}"
+        data-index="{{index}}"
+        bind:tap="onKnowledgeTap"
+      >
+        <view slot="left-icon" class="knowledge-dot" style="background-color: {{subjectColor}};"></view>
+      </t-cell>
+    </t-cell-group>
+  </scroll-view>
+</view>

@@ -2,7 +2,10 @@
 
 interface IAppOption {
   globalData: {
-    userInfo?: WechatMiniprogram.UserInfo,
-  }
-  userInfoReadyCallback?: WechatMiniprogram.GetUserInfoSuccessCallback,
+    userInfo?: WechatMiniprogram.UserInfo;
+    isLoggedIn: boolean;
+    favorites: string[];
+  };
+  toggleFavorite(knowledgeId: string): boolean;
+  isFavorited(knowledgeId: string): boolean;
 }

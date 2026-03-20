@@ -1,0 +1,59 @@
+<view class="page-container">
+  <t-navbar title="知识点详情" left-arrow bind:go-back="onNavBack">
+    <view slot="right" class="star-btn" bind:tap="onToggleFavorite">
+      <t-icon
+        name="{{isFavorited ? 'star-filled' : 'star'}}"
+        size="48rpx"
+        color="{{isFavorited ? '#ED7B2F' : '#C5C5C5'}}"
+      />
+    </view>
+  </t-navbar>
+
+  <!-- 知识点标题区 -->
+  <view class="detail-header">
+    <view class="detail-header__tags">
+      <t-tag size="small" variant="light" theme="primary">{{subjectName}}</t-tag>
+      <t-tag size="small" variant="outline" theme="default">第{{chapterNum}}章 · {{chapterName}}</t-tag>
+    </view>
+    <view class="detail-header__title">{{knowledgeName}}</view>
+  </view>
+
+  <!-- 知识点内容 -->
+  <scroll-view scroll-y class="scroll-content" enhanced>
+    <view class="detail-content">
+      <rich-text nodes="{{contentHtml}}"></rich-text>
+    </view>
+    <view style="height: 200rpx;"></view>
+  </scroll-view>
+
+  <!-- 底部切换按钮 -->
+  <view class="nav-btns">
+    <view
+      class="nav-btn nav-btn--prev {{!hasPrev ? 'nav-btn--disabled' : ''}}"
+      bind:tap="onPrevKnowledge"
+      hover-class="{{hasPrev ? 'nav-btn--hover' : ''}}"
+    >
+      <t-icon name="chevron-left" size="40rpx" color="{{hasPrev ? '#ffffff' : '#C5C5C5'}}" />
+    </view>
+    <view
+      class="nav-btn nav-btn--next {{!hasNext ? 'nav-btn--disabled' : ''}}"
+      bind:tap="onNextKnowledge"
+      hover-class="{{hasNext ? 'nav-btn--hover' : ''}}"
+    >
+      <t-icon name="chevron-right" size="40rpx" color="{{hasNext ? '#ffffff' : '#C5C5C5'}}" />
+    </view>
+  </view>
+
+  <!-- 登录提示弹窗 -->
+  <t-dialog
+    visible="{{showLoginDialog}}"
+    title="提示"
+    content="请先登录后再收藏知识点"
+    confirm-btn="去登录"
+    cancel-btn="取消"
+    bind:confirm="onGoLogin"
+    bind:cancel="onCancelLogin"
+  />
+
+  <t-toast id="t-toast" />
+</view>

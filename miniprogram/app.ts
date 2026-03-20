@@ -1,18 +1,39 @@
-// app.ts
 App<IAppOption>({
-  globalData: {},
-  onLaunch() {
-    // 展示本地存储能力
-    const logs = wx.getStorageSync('logs') || []
-    logs.unshift(Date.now())
-    wx.setStorageSync('logs', logs)
+  globalData: {
+    userInfo: undefined,
+    isLoggedIn: false,
+    favorites: [] as string[],
+  },
 
-    // 登录
-    wx.login({
-      success: res => {
-        console.log(res.code)
-        // 发送 res.code 到后台换取 openId, sessionKey, unionId
-      },
-    })
+  onLaunch() {
+    const isLoggedIn = wx.getStorageSync('isLoggedIn') || false;
+    const userInfo = wx.getStorageSync('userInfo') || undefined;
+    const favorites = wx.getStorageSync('favorites') || [];
+
+    this.globalData.isLoggedIn = isLoggedIn;
+    this.globalData.userInfo = userInfo;
+    this.globalData.favorites = favorites;
+  },
+
+  toggleFavorite(knowledgeId: string): boolean {
+    const { favorites, isLoggedIn } = this.globalData;
+    if (!isLoggedIn) {
+      return false;
+    }
+
+    const index = favorites.indexOf(knowledgeId);
+    if (index > -1) {
+      favorites.splice(index, 1);
+    } else {
+      favorites.push(knowledgeId);
+    }
+
+    this.globalData.favorites = [...favorites];
+    wx.setStorageSync('favorites', this.globalData.favorites);
+    return true;
+  },
+
+  isFavorited(knowledgeId: string): boolean {
+    return this.globalData.favorites.indexOf(knowledgeId) > -1;
   },
 })

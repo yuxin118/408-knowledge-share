@@ -1,0 +1,37 @@
+<view class="page-container">
+  <t-navbar title="{{subjectName}}" left-arrow bind:go-back="onNavBack" />
+
+  <!-- 科目标识 -->
+  <view class="subject-header">
+    <view class="subject-header__icon" style="background-color: {{subjectBgColor}};">
+      <t-icon name="{{subjectIcon}}" size="44rpx" color="{{subjectColor}}" />
+    </view>
+    <view class="subject-header__info">
+      <view class="subject-header__en">{{subjectEnName}}</view>
+      <view class="subject-header__meta">共{{chapters.length}}章 · 点击章节查看知识点</view>
+    </view>
+  </view>
+
+  <!-- 章节列表 -->
+  <scroll-view scroll-y class="scroll-content" enhanced>
+    <view class="section-title">章节目录</view>
+
+    <t-cell-group bordered="{{false}}" class="chapter-list">
+      <t-cell
+        wx:for="{{chapters}}"
+        wx:key="id"
+        title="{{item.name}}"
+        arrow
+        hover
+        bordered="{{index < chapters.length - 1}}"
+        data-chapter-id="{{item.id}}"
+        data-chapter-index="{{index}}"
+        bind:tap="onChapterTap"
+      >
+        <view slot="left-icon" class="chapter-index" style="background-color: {{subjectBgColor}}; color: {{subjectColor}};">
+          {{index + 1}}
+        </view>
+      </t-cell>
+    </t-cell-group>
+  </scroll-view>
+</view>

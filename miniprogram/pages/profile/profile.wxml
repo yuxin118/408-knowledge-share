@@ -1,0 +1,62 @@
+<view class="page-container">
+  <t-navbar title="我的" />
+
+  <!-- 未登录状态 -->
+  <view wx:if="{{!isLoggedIn}}" class="profile-not-logged">
+    <view class="avatar-placeholder">
+      <t-icon name="user" size="80rpx" color="#C5C5C5" />
+    </view>
+    <view class="login-hint">登录后可收藏知识点</view>
+
+    <t-button
+      theme="primary"
+      size="large"
+      shape="round"
+      icon="logo-wechat"
+      class="login-btn"
+      bind:tap="onWechatLogin"
+      style="--td-button-primary-bg-color: #07C160; --td-button-primary-border-color: #07C160; --td-button-primary-active-bg-color: #06ad56; --td-button-primary-active-border-color: #06ad56;"
+    >微信一键登录</t-button>
+  </view>
+
+  <!-- 已登录状态 -->
+  <view wx:else class="profile-logged">
+    <view class="user-info">
+      <t-avatar
+        size="large"
+        image="{{userInfo.avatarUrl || ''}}"
+        icon="{{!userInfo.avatarUrl ? 'user' : ''}}"
+        shape="circle"
+        class="user-avatar"
+        style="--td-avatar-large-width: 128rpx; --td-avatar-large-height: 128rpx;"
+      />
+      <view class="user-detail">
+        <view class="user-name">{{userInfo.nickName || '微信用户'}}</view>
+        <view class="user-label">微信用户</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 功能菜单 -->
+  <view class="menu-section">
+    <t-cell-group bordered="{{false}}" class="menu-group">
+      <t-cell
+        title="我的收藏"
+        arrow
+        hover
+        note="{{isLoggedIn ? favoriteCount + '个知识点' : '登录后查看'}}"
+        bind:tap="onFavoriteTap"
+        class="{{!isLoggedIn ? 'menu-disabled' : ''}}"
+      >
+        <t-icon slot="left-icon" name="star" size="44rpx" color="#ED7B2F" />
+      </t-cell>
+    </t-cell-group>
+  </view>
+
+  <!-- 底部 -->
+  <view class="footer">
+    <text class="footer-text">408随身记 · 考研加油</text>
+  </view>
+
+  <t-toast id="t-toast" />
+</view>

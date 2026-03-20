@@ -1,0 +1,42 @@
+<view class="page-container">
+  <!-- 标题区 -->
+  <view class="header">
+    <view class="header-title">408随身记</view>
+    <view class="header-subtitle">计算机考研408·知识点速查</view>
+  </view>
+
+  <!-- 科目卡片 -->
+  <scroll-view scroll-y class="scroll-content" enhanced>
+    <view class="subject-grid">
+      <view
+        class="subject-card"
+        wx:for="{{subjects}}"
+        wx:key="id"
+        data-id="{{item.id}}"
+        bind:tap="onSubjectTap"
+        hover-class="subject-card--active"
+        hover-stay-time="100"
+      >
+        <view class="subject-card__icon" style="background-color: {{item.bgColor}};">
+          <t-icon name="{{item.icon}}" size="56rpx" color="{{item.color}}" />
+        </view>
+        <view class="subject-card__name">{{item.name}}</view>
+        <view class="subject-card__en">{{item.enName}}</view>
+      </view>
+    </view>
+
+    <!-- 提示区 -->
+    <view class="tips-card">
+      <view class="tips-card__icon">
+        <t-icon name="info-circle-filled" size="36rpx" color="#ffffff" />
+      </view>
+      <view class="tips-card__content">
+        <view class="tips-card__title">学习小贴士</view>
+        <view class="tips-card__desc">选择一个科目开始复习吧！建议按照章节顺序逐步学习，遇到重要知识点可以收藏哦。</view>
+      </view>
+    </view>
+
+    <!-- 底部占位 -->
+    <view class="bottom-placeholder"></view>
+  </scroll-view>
+</view>
