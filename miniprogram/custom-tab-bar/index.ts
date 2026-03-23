@@ -4,8 +4,8 @@ Component({
   },
 
   methods: {
-    onChange(e: WechatMiniprogram.CustomEvent) {
-      const value = e.detail.value as number;
+    onTapTab(e: WechatMiniprogram.TouchEvent) {
+      const value = Number(e.currentTarget.dataset.value);
       const pages = ['/pages/home/home', '/pages/profile/profile'];
       wx.switchTab({ url: pages[value] });
       this.setData({ selected: value });

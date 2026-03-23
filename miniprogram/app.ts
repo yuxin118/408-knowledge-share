@@ -1,25 +1,39 @@
+import { CLOUD_ENV_ID } from './config/env';
+
 App<IAppOption>({
   globalData: {
     userInfo: undefined,
+    openId: '',
     isLoggedIn: false,
     favorites: [] as string[],
   },
 
   onLaunch() {
-    const isLoggedIn = wx.getStorageSync('isLoggedIn') || false;
+    // 初始化云开发
+    if (!wx.cloud) {
+      console.error('wx.cloud 不可用，请检查基础库版本 >= 2.2.3');
+    } else {
+      wx.cloud.init({
+        env: CLOUD_ENV_ID,
+        traceUser: true,
+      });
+    }
+
+    // 恢复本地缓存的登录态
+    const isLoggedIn: boolean = wx.getStorageSync('isLoggedIn') || false;
     const userInfo = wx.getStorageSync('userInfo') || undefined;
-    const favorites = wx.getStorageSync('favorites') || [];
+    const openId: string = wx.getStorageSync('openId') || '';
+    const favorites: string[] = wx.getStorageSync('favorites') || [];
 
     this.globalData.isLoggedIn = isLoggedIn;
     this.globalData.userInfo = userInfo;
+    this.globalData.openId = openId;
     this.globalData.favorites = favorites;
   },
 
   toggleFavorite(knowledgeId: string): boolean {
     const { favorites, isLoggedIn } = this.globalData;
-    if (!isLoggedIn) {
-      return false;
-    }
+    if (!isLoggedIn) return false;
 
     const index = favorites.indexOf(knowledgeId);
     if (index > -1) {

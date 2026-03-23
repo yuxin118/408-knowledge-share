@@ -14,14 +14,18 @@ page {
   font-size: 28rpx;
   line-height: 1.6;
   box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
 }
 
 .page-container {
-  min-height: 100vh;
+  flex: 1;
   display: flex;
   flex-direction: column;
   background-color: #F5F6F7;
-  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
 .section-title {

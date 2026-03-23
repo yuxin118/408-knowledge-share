@@ -1,39 +1,65 @@
+import { getSystemMeasure } from '../../utils/system';
+import { fetchSubjects } from '../../utils/cloud-db';
+import { SUBJECT_FALLBACK, SUBJECT_UI } from '../../utils/subject-ui';
+
+type HomeSubject = {
+  id: string;
+  name: string;
+  enName: string;
+  icon: string;
+  color: string;
+  bgColor: string;
+};
+
 Page({
   data: {
-    subjects: [
-      {
-        id: 'ds',
-        name: '数据结构',
-        enName: 'Data Structure',
-        icon: 'tree-round-dot',
-        color: '#0052D9',
-        bgColor: 'rgba(0, 82, 217, 0.08)',
-      },
-      {
-        id: 'co',
-        name: '计算机组成原理',
-        enName: 'Computer Organization',
-        icon: 'cpu',
-        color: '#00A870',
-        bgColor: 'rgba(0, 168, 112, 0.08)',
-      },
-      {
-        id: 'os',
-        name: '操作系统',
-        enName: 'Operating System',
-        icon: 'desktop',
-        color: '#E37318',
-        bgColor: 'rgba(227, 115, 24, 0.08)',
-      },
-      {
-        id: 'cn',
-        name: '计算机网络',
-        enName: 'Computer Network',
-        icon: 'internet',
-        color: '#8B5CF6',
-        bgColor: 'rgba(139, 92, 246, 0.08)',
-      },
-    ],
+    headerPaddingTop: '24px',
+    subjects: [] as HomeSubject[],
+  },
+
+  onLoad() {
+    const { statusBarHeight } = getSystemMeasure();
+    this.setData({ headerPaddingTop: `${statusBarHeight + 16}px` });
+    this.loadSubjects();
+  },
+
+  async loadSubjects() {
+    try {
+      const rows = await fetchSubjects();
+      if (rows.length === 0) {
+        this.setData({ subjects: this.buildFallbackSubjects() });
+        return;
+      }
+      const subjects: HomeSubject[] = rows.map((s) => {
+        const ui = SUBJECT_UI[s.subject_id] || SUBJECT_UI.ds;
+        return {
+          id: s.subject_id,
+          name: s.name,
+          enName: s.enName || '',
+          icon: ui.icon,
+          color: ui.color,
+          bgColor: ui.bgColor,
+        };
+      });
+      this.setData({ subjects });
+    } catch (err) {
+      console.error('[home] fetchSubjects', err);
+      this.setData({ subjects: this.buildFallbackSubjects() });
+    }
+  },
+
+  buildFallbackSubjects(): HomeSubject[] {
+    return (Object.keys(SUBJECT_FALLBACK) as Array<keyof typeof SUBJECT_FALLBACK>).map((key) => {
+      const s = SUBJECT_FALLBACK[key];
+      return {
+        id: key,
+        name: s.name,
+        enName: s.enName,
+        icon: s.icon,
+        color: s.color,
+        bgColor: s.bgColor,
+      };
+    });
   },
 
   onShow() {

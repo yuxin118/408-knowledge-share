@@ -1,6 +1,6 @@
 .page-container {
-  min-height: 100vh;
   background-color: #F5F6F7;
+  box-sizing: border-box;
 }
 
 .star-btn {
@@ -9,10 +9,16 @@
   align-items: center;
 }
 
+.star-img {
+  width: 48rpx;
+  height: 48rpx;
+}
+
 .detail-header {
   background-color: #ffffff;
   padding: 24rpx 32rpx 28rpx;
   border-bottom: 1rpx solid #EEEEEE;
+  flex-shrink: 0;
 }
 
 .detail-header__tags {
@@ -30,7 +36,8 @@
 }
 
 .scroll-content {
-  height: calc(100vh - 320rpx);
+  flex: 1;
+  min-height: 0;
 }
 
 .detail-content {
@@ -39,6 +46,87 @@
   border-radius: 24rpx;
   padding: 32rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.detail-blocks {
+  overflow: hidden;
+}
+
+.detail-heading {
+  font-weight: 600;
+  color: #1d1d1d;
+}
+
+.detail-heading--1 {
+  display: flex;
+  align-items: flex-start;
+  font-size: 36rpx;
+  line-height: 1.35;
+  margin: 24rpx 0 16rpx;
+}
+
+.detail-blocks > .detail-heading--1:first-child {
+  margin-top: 0;
+}
+
+.detail-h1-mark {
+  color: #0052d9;
+  font-weight: 600;
+  margin-right: 10rpx;
+  flex-shrink: 0;
+}
+
+.detail-heading-text {
+  word-break: break-word;
+}
+
+.detail-heading--1 .detail-heading-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.detail-heading--2 {
+  display: block;
+  font-size: 32rpx;
+  line-height: 1.4;
+  margin: 48rpx 0 16rpx;
+}
+
+.detail-heading--2-first {
+  margin-top: 0;
+}
+
+.detail-heading--3 {
+  display: block;
+  font-size: 28rpx;
+  line-height: 1.4;
+  margin: 24rpx 0 16rpx;
+}
+
+.detail-para {
+  font-size: 28rpx;
+  color: #555555;
+  line-height: 1.85;
+  margin: 32rpx 0;
+  text-indent: 2em;
+  text-align: justify;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.detail-blocks > .detail-para:first-child {
+  margin-top: 0;
+}
+
+.detail-img {
+  width: 100%;
+  display: block;
+  margin: 32rpx 0;
+  border-radius: 12rpx;
+}
+
+.detail-blocks > .detail-img:first-child {
+  margin-top: 0;
 }
 
 .nav-btns {
@@ -62,6 +150,20 @@
   pointer-events: auto;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.12);
   transition: transform 0.15s ease;
+}
+
+.nav-btn__img {
+  width: 40rpx;
+  height: 40rpx;
+  opacity: 0.6;
+}
+
+.nav-btn__img--next {
+  opacity: 1;
+}
+
+.nav-btn--disabled .nav-btn__img {
+  opacity: 0.35;
 }
 
 .nav-btn--prev {

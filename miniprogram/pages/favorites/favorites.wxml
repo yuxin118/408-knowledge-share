@@ -1,4 +1,4 @@
-<view class="page-container">
+<view class="page-container" style="padding-top: {{navBarInsetPx}}px;">
   <t-navbar title="我的收藏" left-arrow bind:go-back="onNavBack" />
 
   <!-- 收藏统计 -->
@@ -14,7 +14,7 @@
       <view
         class="fav-item"
         wx:for="{{favoriteItems}}"
-        wx:key="id"
+        wx:key="kpId"
         data-item="{{item}}"
         bind:tap="onFavItemTap"
         hover-class="fav-item--active"
@@ -26,7 +26,7 @@
           </view>
           <view class="fav-item__name">{{item.name}}</view>
         </view>
-        <t-icon name="star-filled" size="36rpx" color="#ED7B2F" />
+        <image class="fav-item__icon" src="/assets/icons/star_filled.png" mode="aspectFit" />
       </view>
     </view>
   </scroll-view>

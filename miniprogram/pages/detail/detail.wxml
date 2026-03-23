@@ -1,11 +1,7 @@
-<view class="page-container">
+<view class="page-container" style="padding-top: {{navBarInsetPx}}px;">
   <t-navbar title="知识点详情" left-arrow bind:go-back="onNavBack">
     <view slot="right" class="star-btn" bind:tap="onToggleFavorite">
-      <t-icon
-        name="{{isFavorited ? 'star-filled' : 'star'}}"
-        size="48rpx"
-        color="{{isFavorited ? '#ED7B2F' : '#C5C5C5'}}"
-      />
+      <image class="star-img" src="{{isFavorited ? '/assets/icons/star_filled.png' : '/assets/icons/star.png'}}" mode="aspectFit" />
     </view>
   </t-navbar>
 
@@ -21,7 +17,27 @@
   <!-- 知识点内容 -->
   <scroll-view scroll-y class="scroll-content" enhanced>
     <view class="detail-content">
-      <rich-text nodes="{{contentHtml}}"></rich-text>
+      <view wx:if="{{renderMode == 'blocks'}}" class="detail-blocks">
+        <block wx:for="{{contentBlocks}}" wx:for-index="idx" wx:key="idx">
+          <view
+            wx:if="{{item.type == 'heading'}}"
+            class="detail-heading detail-heading--{{item.level}} {{item.h2First ? 'detail-heading--2-first' : ''}}"
+          >
+            <text wx:if="{{item.level == 1}}" class="detail-h1-mark">▍</text>
+            <text class="detail-heading-text">{{item.text}}</text>
+          </view>
+          <view wx:elif="{{item.type == 'paragraph'}}" class="detail-para">{{item.text}}</view>
+          <image
+            wx:elif="{{item.type == 'image'}}"
+            class="detail-img"
+            src="{{item.src}}"
+            mode="widthFix"
+            bind:tap="onPreviewContentImage"
+            data-src="{{item.src}}"
+          />
+        </block>
+      </view>
+      <rich-text wx:else nodes="{{contentHtml}}"></rich-text>
     </view>
     <view style="height: 200rpx;"></view>
   </scroll-view>
@@ -33,14 +49,14 @@
       bind:tap="onPrevKnowledge"
       hover-class="{{hasPrev ? 'nav-btn--hover' : ''}}"
     >
-      <t-icon name="chevron-left" size="40rpx" color="{{hasPrev ? '#ffffff' : '#C5C5C5'}}" />
+      <image class="nav-btn__img" src="/assets/icons/chevron-left.png" mode="aspectFit" />
     </view>
     <view
       class="nav-btn nav-btn--next {{!hasNext ? 'nav-btn--disabled' : ''}}"
       bind:tap="onNextKnowledge"
       hover-class="{{hasNext ? 'nav-btn--hover' : ''}}"
     >
-      <t-icon name="chevron-right" size="40rpx" color="{{hasNext ? '#ffffff' : '#C5C5C5'}}" />
+      <image class="nav-btn__img nav-btn__img--next" src="/assets/icons/chevron-right.png" mode="aspectFit" />
     </view>
   </view>
 

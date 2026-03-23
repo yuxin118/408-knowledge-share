@@ -1,4 +1,12 @@
-<t-tab-bar value="{{selected}}" bind:change="onChange" split="{{true}}">
-  <t-tab-bar-item value="{{0}}" icon="home" ariaLabel="首页">首页</t-tab-bar-item>
-  <t-tab-bar-item value="{{1}}" icon="user" ariaLabel="我的">我的</t-tab-bar-item>
-</t-tab-bar>
+<view class="tabbar-wrap">
+  <view class="tabbar">
+    <view class="tab-item" data-value="0" bind:tap="onTapTab">
+      <image class="tab-icon" src="/assets/icons/home.png" mode="aspectFit" />
+      <text class="tab-text {{selected === 0 ? 'tab-text--active' : ''}}">首页</text>
+    </view>
+    <view class="tab-item" data-value="1" bind:tap="onTapTab">
+      <image class="tab-icon" src="/assets/icons/user.png" mode="aspectFit" />
+      <text class="tab-text {{selected === 1 ? 'tab-text--active' : ''}}">我的</text>
+    </view>
+  </view>
+</view>

@@ -3,6 +3,7 @@
 interface IAppOption {
   globalData: {
     userInfo?: WechatMiniprogram.UserInfo;
+    openId: string;
     isLoggedIn: boolean;
     favorites: string[];
   };

@@ -1,6 +1,6 @@
 .page-container {
-  min-height: 100vh;
   background-color: #F5F6F7;
+  box-sizing: border-box;
 }
 
 .chapter-header {
@@ -10,6 +10,7 @@
   align-items: center;
   gap: 24rpx;
   border-bottom: 1rpx solid #EEEEEE;
+  flex-shrink: 0;
 }
 
 .chapter-header__icon {
@@ -40,7 +41,8 @@
 }
 
 .scroll-content {
-  height: calc(100vh - 280rpx);
+  flex: 1;
+  min-height: 0;
 }
 
 .knowledge-list {
@@ -55,4 +57,20 @@
   border-radius: 50%;
   margin-right: 16rpx;
   flex-shrink: 0;
+}
+
+.chapter-empty {
+  margin: 24rpx 32rpx 40rpx;
+  padding: 48rpx 32rpx;
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.chapter-empty__text {
+  display: block;
+  font-size: 30rpx;
+  color: #8b8b8b;
+  line-height: 1.85;
+  text-align: center;
 }

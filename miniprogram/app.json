@@ -34,5 +34,12 @@
   "componentFramework": "glass-easel",
   "lazyCodeLoading": "requiredComponents",
   "style": "v2",
-  "sitemapLocation": "sitemap.json"
+  "sitemapLocation": "sitemap.json",
+  "permission": {
+    "scope.userInfo": {
+      "desc": "用于展示用户头像和昵称"
+    }
+  },
+  "requiredPrivateInfos": [
+  ]
 }

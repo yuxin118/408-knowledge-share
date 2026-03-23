@@ -1,6 +1,6 @@
 .page-container {
-  min-height: 100vh;
   background-color: #F5F6F7;
+  box-sizing: border-box;
 }
 
 .subject-header {
@@ -10,6 +10,7 @@
   align-items: center;
   gap: 24rpx;
   border-bottom: 1rpx solid #EEEEEE;
+  flex-shrink: 0;
 }
 
 .subject-header__icon {
@@ -20,6 +21,11 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+}
+
+.subject-header__icon-img {
+  width: 44rpx;
+  height: 44rpx;
 }
 
 .subject-header__en {
@@ -35,7 +41,8 @@
 }
 
 .scroll-content {
-  height: calc(100vh - 300rpx);
+  flex: 1;
+  min-height: 0;
 }
 
 .chapter-list {

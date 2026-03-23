@@ -1,10 +1,10 @@
-<view class="page-container">
+<view class="page-container" style="padding-top: {{navBarInsetPx}}px;">
   <t-navbar title="{{subjectName}}" left-arrow bind:go-back="onNavBack" />
 
   <!-- 科目标识 -->
   <view class="subject-header">
     <view class="subject-header__icon" style="background-color: {{subjectBgColor}};">
-      <t-icon name="{{subjectIcon}}" size="44rpx" color="{{subjectColor}}" />
+      <image class="subject-header__icon-img" src="{{'/assets/icons/' + subjectIcon + '.png'}}" mode="aspectFit" />
     </view>
     <view class="subject-header__info">
       <view class="subject-header__en">{{subjectEnName}}</view>

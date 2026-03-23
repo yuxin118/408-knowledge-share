@@ -2,7 +2,9 @@
   "name": "miniprogram-ts-quickstart",
   "version": "1.0.0",
   "description": "",
-  "scripts": {},
+  "scripts": {
+    "sync-env": "node scripts/sync-env.cjs"
+  },
   "keywords": [],
   "author": "",
   "license": "",

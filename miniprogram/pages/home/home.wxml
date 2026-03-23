@@ -1,6 +1,6 @@
 <view class="page-container">
-  <!-- 标题区 -->
-  <view class="header">
+  <!-- 标题区：paddingTop 动态适配各机型状态栏 -->
+  <view class="header" style="padding-top: {{headerPaddingTop}};">
     <view class="header-title">408随身记</view>
     <view class="header-subtitle">计算机考研408·知识点速查</view>
   </view>
@@ -18,7 +18,7 @@
         hover-stay-time="100"
       >
         <view class="subject-card__icon" style="background-color: {{item.bgColor}};">
-          <t-icon name="{{item.icon}}" size="56rpx" color="{{item.color}}" />
+          <image class="subject-card__icon-img" src="{{'/assets/icons/' + item.icon + '.png'}}" mode="aspectFit" />
         </view>
         <view class="subject-card__name">{{item.name}}</view>
         <view class="subject-card__en">{{item.enName}}</view>
@@ -28,7 +28,7 @@
     <!-- 提示区 -->
     <view class="tips-card">
       <view class="tips-card__icon">
-        <t-icon name="info-circle-filled" size="36rpx" color="#ffffff" />
+        <image class="tips-card__icon-img" src="/assets/icons/info-circle-filled.png" mode="aspectFit" />
       </view>
       <view class="tips-card__content">
         <view class="tips-card__title">学习小贴士</view>

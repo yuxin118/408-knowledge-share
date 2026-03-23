@@ -1,6 +1,6 @@
 .page-container {
-  min-height: 100vh;
   background-color: #F5F6F7;
+  box-sizing: border-box;
 }
 
 .fav-stats {
@@ -9,6 +9,7 @@
   font-size: 24rpx;
   color: #A6A6A6;
   border-bottom: 1rpx solid #EEEEEE;
+  flex-shrink: 0;
 }
 
 .fav-stats__count {
@@ -17,7 +18,8 @@
 }
 
 .scroll-content {
-  height: calc(100vh - 200rpx);
+  flex: 1;
+  min-height: 0;
 }
 
 .fav-list {
@@ -68,6 +70,12 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.fav-item__icon {
+  width: 36rpx;
+  height: 36rpx;
+  flex-shrink: 0;
 }
 
 .empty-wrapper {
