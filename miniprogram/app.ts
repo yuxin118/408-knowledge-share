@@ -1,6 +1,6 @@
 import { CLOUD_ENV_ID } from './config/env';
 
-App<IAppOption>({
+App({
   globalData: {
     userInfo: undefined,
     openId: '',
@@ -50,4 +50,18 @@ App<IAppOption>({
   isFavorited(knowledgeId: string): boolean {
     return this.globalData.favorites.indexOf(knowledgeId) > -1;
   },
-})
+
+  clearLoginSession() {
+    this.globalData.isLoggedIn = false;
+    this.globalData.userInfo = undefined;
+    this.globalData.openId = '';
+    // 保留 favorites 本地数据，重新登录后仍可与云端合并展示
+    try {
+      wx.removeStorageSync('isLoggedIn');
+      wx.removeStorageSync('userInfo');
+      wx.removeStorageSync('openId');
+    } catch {
+      // ignore
+    }
+  },
+} as WechatMiniprogram.App.Options<IAppOption>);

@@ -109,6 +109,22 @@ function getDb(): WechatMiniprogram.Database.Database {
   return wx.cloud.database();
 }
 
+/** 用户反馈写入 user_feedback 集合（见 docs/database.md） */
+export async function submitUserFeedback(content: string, openId: string): Promise<void> {
+  const trimmed = content.trim();
+  if (!trimmed || trimmed.length > 100) {
+    throw new Error('反馈内容需在1～100字');
+  }
+  const db = getDb();
+  await db.collection('user_feedback').add({
+    data: {
+      open_id: openId,
+      content: trimmed,
+      created_at: db.serverDate(),
+    },
+  });
+}
+
 function sortByOrder<T extends { order?: number }>(list: T[]): T[] {
   return [...list].sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 }

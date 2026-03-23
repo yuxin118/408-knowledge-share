@@ -31,7 +31,9 @@
         data-index="{{index}}"
         bind:tap="onKnowledgeTap"
       >
-        <view slot="left-icon" class="knowledge-dot" style="background-color: {{subjectColor}};"></view>
+        <view slot="left-icon" class="knowledge-dot-wrap">
+          <view class="knowledge-dot" style="background-color: {{subjectColor}};"></view>
+        </view>
       </t-cell>
     </t-cell-group>
   </scroll-view>

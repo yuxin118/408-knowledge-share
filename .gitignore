@@ -2,3 +2,4 @@ node_moudles
 .env
 .env.local
 miniprogram_npm
+miniprogram/config/env.ts

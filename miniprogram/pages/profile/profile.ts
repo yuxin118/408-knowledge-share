@@ -1,4 +1,5 @@
 import Toast from 'tdesign-miniprogram/toast/index';
+import { submitUserFeedback } from '../../utils/cloud-db';
 import { getSystemMeasure } from '../../utils/system';
 
 /**
@@ -12,15 +13,26 @@ type LoginStatus = 'unlogged' | 'loading' | 'setup' | 'logged';
 
 const DEFAULT_AVATAR = 'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0';
 
+const ABOUT_DIALOG_CONTENT =
+  '本小程序中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。请大家支持正版书目哦~\n\n如有疑问请联系wx：blingc_l';
+
 Page({
   data: {
     navBarInsetPx: 0,
+    showFeedbackPopup: false,
+    feedbackText: '',
+    feedbackCharCount: 0,
+    feedbackSubmitting: false,
     loginStatus: 'unlogged' as LoginStatus,
     nickName: '',
     avatarUrl: DEFAULT_AVATAR,
     tempAvatarUrl: '',   // 用户从微信相册选择后的临时路径
     favoriteCount: 0,
     setupLoading: false, // 完成设置按钮 loading
+    showEditProfilePopup: false,
+    editTempAvatarUrl: '',
+    editNickName: '',
+    editProfileLoading: false,
   },
 
   onLoad() {
@@ -47,7 +59,12 @@ Page({
         favoriteCount: app.globalData.favorites.length,
       });
     } else {
-      this.setData({ loginStatus: 'unlogged' });
+      this.setData({
+        loginStatus: 'unlogged',
+        nickName: '',
+        avatarUrl: DEFAULT_AVATAR,
+        favoriteCount: app.globalData.favorites.length,
+      });
     }
   },
 
@@ -125,16 +142,7 @@ Page({
 
     try {
       const avatarUrl = tempAvatarUrl || DEFAULT_AVATAR;
-
-      const res = await wx.cloud.callFunction({
-        name: 'updateUserProfile',
-        data: { nickName, avatarUrl },
-      }) as any;
-
-      if (!res.result?.success) {
-        throw new Error(res.result?.error || '保存失败，请重试');
-      }
-
+      await this._saveUserProfileToCloud(nickName, avatarUrl);
       this._completeLogin({ nickName, avatarUrl }, []);
     } catch (err: any) {
       console.error('[profile] updateUserProfile 失败：', err);
@@ -150,18 +158,131 @@ Page({
     }
   },
 
+  async _saveUserProfileToCloud(nickName: string, avatarUrl: string): Promise<void> {
+    const res = await wx.cloud.callFunction({
+      name: 'updateUserProfile',
+      data: { nickName, avatarUrl },
+    }) as any;
+    if (!res.result?.success) {
+      throw new Error(res.result?.error || '保存失败，请重试');
+    }
+  },
+
+  onOpenEditProfile() {
+    if (this.data.loginStatus !== 'logged') return;
+    this.setData({
+      showEditProfilePopup: true,
+      editTempAvatarUrl: '',
+      editNickName: this.data.nickName || '',
+    });
+  },
+
+  onEditProfileChooseAvatar(e: WechatMiniprogram.CustomEvent) {
+    const { avatarUrl } = e.detail;
+    this.setData({ editTempAvatarUrl: avatarUrl });
+  },
+
+  onEditNickNameInput(e: WechatMiniprogram.CustomEvent) {
+    this.setData({ editNickName: (e.detail.value as string).trim() });
+  },
+
+  onCancelEditProfile() {
+    this.setData({
+      showEditProfilePopup: false,
+      editTempAvatarUrl: '',
+      editNickName: '',
+      editProfileLoading: false,
+    });
+  },
+
+  onEditProfilePopupVisibleChange(e: WechatMiniprogram.CustomEvent) {
+    const visible = (e.detail as { visible?: boolean }).visible;
+    if (visible === false) {
+      this.setData({
+        showEditProfilePopup: false,
+        editTempAvatarUrl: '',
+        editNickName: '',
+        editProfileLoading: false,
+      });
+    }
+  },
+
+  async onSaveEditProfile() {
+    const { editNickName, editTempAvatarUrl, avatarUrl } = this.data;
+    const nick = editNickName.trim();
+    if (!nick) {
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: '请输入昵称',
+        icon: 'info-circle',
+        duration: 1500,
+      });
+      return;
+    }
+    const finalAvatar = editTempAvatarUrl || avatarUrl || DEFAULT_AVATAR;
+
+    this.setData({ editProfileLoading: true });
+    wx.showLoading({ title: '保存中', mask: true });
+    try {
+      await this._saveUserProfileToCloud(nick, finalAvatar);
+      const app = getApp<IAppOption>();
+      const userInfo = { nickName: nick, avatarUrl: finalAvatar };
+      app.globalData.userInfo = userInfo as any;
+      wx.setStorageSync('userInfo', userInfo);
+      this.setData({
+        showEditProfilePopup: false,
+        editTempAvatarUrl: '',
+        editNickName: '',
+        nickName: nick,
+        avatarUrl: finalAvatar,
+      });
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: '已更新资料',
+        icon: 'check-circle',
+        duration: 1500,
+      });
+    } catch (err: any) {
+      console.error('[profile] onSaveEditProfile', err);
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: err.message || '保存失败，请重试',
+        icon: 'close-circle',
+        duration: 2000,
+      });
+    } finally {
+      wx.hideLoading();
+      this.setData({ editProfileLoading: false });
+    }
+  },
+
   /** 将用户信息写入全局和本地存储，切换到已登录状态 */
   _completeLogin(
     userInfo: { nickName: string; avatarUrl: string },
-    favorites: string[],
+    favoritesFromServer: string[],
   ) {
     const app = getApp<IAppOption>();
     app.globalData.isLoggedIn = true;
     app.globalData.userInfo = userInfo as any;
-    if (favorites.length) {
-      app.globalData.favorites = favorites;
-      wx.setStorageSync('favorites', favorites);
+
+    const incoming = favoritesFromServer ?? [];
+    let stored: string[] = [];
+    try {
+      stored = wx.getStorageSync('favorites') || [];
+    } catch {
+      stored = [];
     }
+    const local =
+      app.globalData.favorites && app.globalData.favorites.length > 0
+        ? app.globalData.favorites
+        : stored;
+    const merged = [...new Set([...(incoming || []), ...local])];
+    app.globalData.favorites = merged;
+    wx.setStorageSync('favorites', app.globalData.favorites);
+
     wx.setStorageSync('isLoggedIn', true);
     wx.setStorageSync('userInfo', userInfo);
 
@@ -193,5 +314,131 @@ Page({
       return;
     }
     wx.navigateTo({ url: '/pages/favorites/favorites' });
+  },
+
+  onAboutTap() {
+    wx.showModal({
+      title: '说明',
+      content: ABOUT_DIALOG_CONTENT,
+      showCancel: false,
+      confirmText: '我知道了',
+    });
+  },
+
+  onLogoutTap() {
+    wx.showModal({
+      title: '提示',
+      content: '确定退出登录吗？',
+      success: (res) => {
+        if (!res.confirm) return;
+        const app = getApp<IAppOption>();
+        app.clearLoginSession();
+        this.setData({
+          loginStatus: 'unlogged',
+          nickName: '',
+          avatarUrl: DEFAULT_AVATAR,
+          favoriteCount: app.globalData.favorites.length,
+        });
+        Toast({
+          context: this,
+          selector: '#t-toast',
+          message: '已退出登录',
+          icon: 'check-circle',
+          duration: 1500,
+        });
+      },
+    });
+  },
+
+  onFeedbackTap() {
+    if (this.data.loginStatus !== 'logged') {
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: '请先登录',
+        icon: 'info-circle',
+        duration: 1500,
+      });
+      return;
+    }
+    this.setData({
+      showFeedbackPopup: true,
+      feedbackText: '',
+      feedbackCharCount: 0,
+    });
+  },
+
+  onFeedbackInput(e: WechatMiniprogram.CustomEvent) {
+    const raw = (e.detail as { value?: string }).value ?? '';
+    const v = raw.slice(0, 100);
+    this.setData({ feedbackText: v, feedbackCharCount: v.length });
+  },
+
+  onFeedbackCancel() {
+    this.setData({
+      showFeedbackPopup: false,
+      feedbackText: '',
+      feedbackCharCount: 0,
+      feedbackSubmitting: false,
+    });
+  },
+
+  onFeedbackPopupVisibleChange(e: WechatMiniprogram.CustomEvent) {
+    const visible = (e.detail as { visible?: boolean }).visible;
+    if (visible === false) {
+      this.setData({
+        showFeedbackPopup: false,
+        feedbackText: '',
+        feedbackCharCount: 0,
+        feedbackSubmitting: false,
+      });
+    }
+  },
+
+  async onFeedbackSubmit() {
+    const text = this.data.feedbackText.trim();
+    if (!text) {
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: '请输入反馈内容',
+        icon: 'info-circle',
+        duration: 1500,
+      });
+      return;
+    }
+
+    const app = getApp<IAppOption>();
+    const openId = app.globalData.openId || '';
+
+    this.setData({ feedbackSubmitting: true });
+    wx.showLoading({ title: '提交中', mask: true });
+    try {
+      await submitUserFeedback(text, openId);
+      this.setData({
+        showFeedbackPopup: false,
+        feedbackText: '',
+        feedbackCharCount: 0,
+      });
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: '感谢反馈',
+        icon: 'check-circle',
+        duration: 1500,
+      });
+    } catch (err: any) {
+      console.error('[profile] submitUserFeedback', err);
+      Toast({
+        context: this,
+        selector: '#t-toast',
+        message: err.message || '提交失败，请重试',
+        icon: 'close-circle',
+        duration: 2000,
+      });
+    } finally {
+      wx.hideLoading();
+      this.setData({ feedbackSubmitting: false });
+    }
   },
 })

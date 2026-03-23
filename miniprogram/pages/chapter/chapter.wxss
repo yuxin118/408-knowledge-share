@@ -51,11 +51,19 @@
   overflow: hidden;
 }
 
+.knowledge-dot-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  align-self: stretch;
+  margin-right: 16rpx;
+  min-height: 48rpx;
+}
+
 .knowledge-dot {
   width: 16rpx;
   height: 16rpx;
   border-radius: 50%;
-  margin-right: 16rpx;
   flex-shrink: 0;
 }
 

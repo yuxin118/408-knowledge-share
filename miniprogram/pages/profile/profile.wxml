@@ -38,7 +38,7 @@
     >
       <image
         class="avatar-img"
-        src="{{tempAvatarUrl || '/assets/icons/user.png'}}"
+        src="{{tempAvatarUrl || '/assets/icons/icon_day.png'}}"
         mode="aspectFill"
       />
       <view class="avatar-edit-badge">
@@ -74,11 +74,19 @@
 
   <!-- ④ 已登录 -->
   <view wx:elif="{{loginStatus === 'logged'}}" class="section-logged">
-    <view class="user-card">
-      <image class="user-avatar" src="{{avatarUrl}}" mode="aspectFill" />
-      <view class="user-detail">
+    <view class="user-card-wrap">
+      <view class="user-avatar-wrap" bind:tap="onOpenEditProfile" hover-class="user-avatar-wrap--hover">
+        <image class="user-avatar" src="{{avatarUrl}}" mode="aspectFill" />
+      </view>
+      <view class="user-card-main">
         <view class="user-name">{{nickName || '微信用户'}}</view>
-        <view class="user-label">已登录</view>
+        <view class="user-logged-row">
+          <text class="user-label">已登录</text>
+          <view class="logout-row" hover-class="logout-row--active" catch:tap="onLogoutTap">
+            <t-icon name="poweroff" size="32rpx" color="#2c2c2c" class="logout-row__icon" />
+            <text class="logout-row__text">退出登录</text>
+          </view>
+        </view>
       </view>
     </view>
   </view>
@@ -90,11 +98,25 @@
         title="我的收藏"
         arrow
         hover
+        bordered="{{true}}"
         note="{{loginStatus === 'logged' ? favoriteCount + '个知识点' : '登录后查看'}}"
         bind:tap="onFavoriteTap"
         class="{{loginStatus !== 'logged' ? 'menu-disabled' : ''}}"
       >
-        <image slot="left-icon" class="icon-star" src="/assets/icons/star.png" mode="aspectFit" />
+        <image slot="left-icon" class="icon-star" src="/assets/icons/star_filled.png" mode="aspectFit" />
+      </t-cell>
+      <t-cell title="说明" arrow hover bordered="{{true}}" bind:tap="onAboutTap">
+        <image slot="left-icon" class="icon-info" src="/assets/icons/info-circle-filled.png" mode="aspectFit" />
+      </t-cell>
+      <t-cell
+        title="反馈"
+        arrow
+        hover
+        bordered="{{false}}"
+        bind:tap="onFeedbackTap"
+        class="{{loginStatus !== 'logged' ? 'menu-disabled' : ''}}"
+      >
+        <image slot="left-icon" class="icon-feedback" src="/assets/icons/edit.png" mode="aspectFit" />
       </t-cell>
     </t-cell-group>
   </view>
@@ -104,4 +126,73 @@
   </view>
 
   <t-toast id="t-toast" />
+
+  <t-popup
+    visible="{{showEditProfilePopup}}"
+    placement="center"
+    using-custom-navbar="{{true}}"
+    bind:visible-change="onEditProfilePopupVisibleChange"
+  >
+    <view class="edit-profile-popup">
+      <view class="edit-profile-popup__title">编辑资料</view>
+      <view class="edit-profile-popup__hint">头像请使用「用微信头像」或相册选择微信头像</view>
+      <view class="edit-profile-avatar-outer">
+        <button
+          class="edit-profile-avatar-btn"
+          open-type="chooseAvatar"
+          bind:chooseavatar="onEditProfileChooseAvatar"
+        >
+          <image
+            class="edit-profile-avatar-img"
+            src="{{editTempAvatarUrl || avatarUrl}}"
+            mode="aspectFill"
+          />
+          <view class="edit-profile-avatar-label">点击更换头像</view>
+        </button>
+      </view>
+      <view class="edit-profile-nickname">
+        <view class="edit-profile-label">昵称</view>
+        <input
+          class="edit-profile-input"
+          type="nickname"
+          placeholder="请输入昵称（可用微信昵称）"
+          placeholder-style="color:#C5C5C5;"
+          maxlength="20"
+          value="{{editNickName}}"
+          bindinput="onEditNickNameInput"
+          confirm-type="done"
+        />
+      </view>
+      <view class="edit-profile-popup__actions">
+        <t-button theme="light" size="medium" class="edit-profile-popup__btn" bind:tap="onCancelEditProfile">取消</t-button>
+        <t-button theme="primary" size="medium" class="edit-profile-popup__btn" loading="{{editProfileLoading}}" bind:tap="onSaveEditProfile">保存</t-button>
+      </view>
+    </view>
+  </t-popup>
+
+  <t-popup
+    visible="{{showFeedbackPopup}}"
+    placement="center"
+    using-custom-navbar="{{true}}"
+    bind:visible-change="onFeedbackPopupVisibleChange"
+  >
+    <view class="feedback-popup">
+      <view class="feedback-popup__title">意见反馈</view>
+      <textarea
+        class="feedback-popup__textarea"
+        maxlength="100"
+        value="{{feedbackText}}"
+        placeholder="请输入您的建议或问题（最多100字）"
+        placeholder-class="feedback-popup__placeholder"
+        bindinput="onFeedbackInput"
+        show-confirm-bar="{{false}}"
+        cursor-spacing="32"
+      />
+      <view class="feedback-popup__count">{{feedbackCharCount}}/100</view>
+      <view class="feedback-popup__actions">
+        <t-button theme="light" size="medium" class="feedback-popup__btn" bind:tap="onFeedbackCancel">取消</t-button>
+        <t-button theme="primary" size="medium" class="feedback-popup__btn" loading="{{feedbackSubmitting}}" bind:tap="onFeedbackSubmit">提交</t-button>
+      </view>
+    </view>
+  </t-popup>
 </view>

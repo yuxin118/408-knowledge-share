@@ -9,4 +9,5 @@ interface IAppOption {
   };
   toggleFavorite(knowledgeId: string): boolean;
   isFavorited(knowledgeId: string): boolean;
+  clearLoginSession(): void;
 }
