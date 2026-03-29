@@ -3,6 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "sync:hbuilder": "node scripts/sync-hbuilder-config.cjs",
+    "predev:h5": "npm run sync:hbuilder",
+    "prebuild:h5": "npm run sync:hbuilder",
+    "predev:app": "npm run sync:hbuilder",
+    "prebuild:app": "npm run sync:hbuilder",
+    "predev:mp-weixin": "npm run sync:hbuilder",
+    "prebuild:mp-weixin": "npm run sync:hbuilder",
     "dev:h5": "uni",
     "build:h5": "uni build",
     "dev:app": "uni -p app",
