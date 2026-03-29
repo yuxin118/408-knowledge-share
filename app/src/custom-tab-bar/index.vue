@@ -1,12 +1,12 @@
 <template>
   <view class="tabbar-wrap">
     <view class="tabbar">
-      <view class="tab-item" @click="switchTab(0)">
-        <image class="tab-icon" src="/src/static/icons/home.png" mode="aspectFit" />
+      <view class="tab-item" hover-class="tab-item--hover" @click="switchTab(0)">
+        <image class="tab-icon" :src="homeIconSrc" mode="aspectFit" />
         <text class="tab-text" :class="{ 'tab-text--active': selected === 0 }">首页</text>
       </view>
-      <view class="tab-item" @click="switchTab(1)">
-        <image class="tab-icon" src="/src/static/icons/user.png" mode="aspectFit" />
+      <view class="tab-item" hover-class="tab-item--hover" @click="switchTab(1)">
+        <image class="tab-icon" :src="userIconSrc" mode="aspectFit" />
         <text class="tab-text" :class="{ 'tab-text--active': selected === 1 }">我的</text>
       </view>
     </view>
@@ -14,10 +14,15 @@
 </template>
 
 <script>
+import homeIcon from 'src/static/icons/home.png';
+import userIcon from 'src/static/icons/user.png';
+
 export default {
   data() {
     return {
       selected: 0,
+      homeIconSrc: homeIcon,
+      userIconSrc: userIcon,
     };
   },
   mounted() {
@@ -62,17 +67,25 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  padding: 8rpx 0 4rpx;
+}
+
+.tab-item--hover {
+  opacity: 0.85;
 }
 
 .tab-icon {
-  width: 42rpx;
-  height: 42rpx;
+  width: 48rpx;
+  height: 48rpx;
+  flex-shrink: 0;
 }
 
 .tab-text {
-  margin-top: 8rpx;
+  margin-top: 6rpx;
   font-size: 20rpx;
+  line-height: 1.2;
   color: #a6a6a6;
+  font-weight: 400;
 }
 
 .tab-text--active {

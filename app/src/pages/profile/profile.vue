@@ -1,23 +1,24 @@
 <template>
-  <view class="page-container">
+  <view class="page-container profile-page">
     <nav-bar title="我的" :show-back="false" />
 
-    <view v-if="loginStatus === 'unlogged'" class="section-unlogged">
-      <view class="avatar-placeholder">
-        <image class="icon-user" src="/src/static/icons/user.png" mode="aspectFit" />
+    <view class="profile-top">
+      <view v-if="loginStatus === 'unlogged'" class="section-unlogged">
+        <view class="avatar-placeholder">
+          <image class="icon-user" src="/src/static/icons/user.png" mode="aspectFit" />
+        </view>
+        <view class="login-hint">登录后可收藏知识点</view>
+        <button class="wechat-btn" hover-class="wechat-btn--hover" @click="onWechatLogin">
+          <image class="icon-wechat" src="/src/static/icons/logo-wechat-stroke-filled.png" mode="aspectFit" />
+          <text class="wechat-btn__text">微信一键登录</text>
+        </button>
       </view>
-      <view class="login-hint">登录后可收藏知识点</view>
-      <button class="wechat-btn" type="primary" @click="onWechatLogin">
-        <image class="icon-wechat" src="/src/static/icons/logo-wechat-stroke-filled.png" mode="aspectFit" />
-        <text class="wechat-btn__text">微信一键登录</text>
-      </button>
-    </view>
 
-    <view v-else-if="loginStatus === 'loading'" class="section-loading">
-      <text class="loading-text">登录中…</text>
-    </view>
+      <view v-else-if="loginStatus === 'loading'" class="section-loading">
+        <text class="loading-text">登录中…</text>
+      </view>
 
-    <view v-else-if="loginStatus === 'setup'" class="section-setup">
+      <view v-else-if="loginStatus === 'setup'" class="section-setup">
       <view class="setup-title">完善资料</view>
       <view class="setup-subtitle">设置头像和昵称以完成登录</view>
       <view class="avatar-picker" @click="onPickAvatar">
@@ -42,16 +43,16 @@
       </view>
       <button
         class="save-btn"
-        type="primary"
+        hover-class="save-btn--hover"
         :loading="setupLoading"
         :disabled="setupLoading"
         @click="onSaveProfile"
       >
         完成
       </button>
-    </view>
+      </view>
 
-    <view v-else-if="loginStatus === 'logged'" class="section-logged">
+      <view v-else-if="loginStatus === 'logged'" class="section-logged">
       <view class="user-card-wrap">
         <view class="user-avatar-wrap" hover-class="user-avatar-wrap--hover" @click="onOpenEditProfile">
           <image class="user-avatar" :src="avatarUrl || defaultAvatar" mode="aspectFill" />
@@ -66,33 +67,42 @@
           </view>
         </view>
       </view>
+      </view>
     </view>
 
     <view class="menu-section">
       <view class="menu-group">
-        <view
-          class="menu-cell"
-          :class="{ menuDisabled: loginStatus !== 'logged' }"
-          @click="onFavoriteTap"
-        >
-          <image class="icon-star" src="/src/static/icons/star_filled.png" mode="aspectFit" />
-          <text class="menu-title">我的收藏</text>
-          <text class="menu-note">{{ loginStatus === 'logged' ? favoriteCountText : '登录后查看' }}</text>
-          <text class="menu-arrow">›</text>
+        <view class="menu-cell" @click="onFavoriteTap">
+          <image class="menu-icon menu-icon--star" src="/src/static/icons/star_filled.png" mode="aspectFit" />
+          <text
+            class="menu-title"
+            :class="loginStatus === 'logged' ? 'menu-title--strong' : 'menu-title--mid'"
+          >
+            我的收藏
+          </text>
+          <view class="menu-cell__tail">
+            <text class="menu-note">{{ loginStatus === 'logged' ? favoriteCountText : '登录后查看' }}</text>
+            <text class="menu-arrow">›</text>
+          </view>
         </view>
-        <view class="menu-cell menu-cell--border" @click="onAboutTap">
-          <image class="icon-info" src="/src/static/icons/info-circle-filled.png" mode="aspectFit" />
-          <text class="menu-title">说明</text>
-          <text class="menu-arrow">›</text>
+        <view class="menu-cell" @click="onAboutTap">
+          <image class="menu-icon" src="/src/static/icons/info-circle-filled.png" mode="aspectFit" />
+          <text class="menu-title menu-title--strong">说明</text>
+          <view class="menu-cell__tail">
+            <text class="menu-arrow">›</text>
+          </view>
         </view>
-        <view
-          class="menu-cell"
-          :class="{ menuDisabled: loginStatus !== 'logged' }"
-          @click="onFeedbackTap"
-        >
-          <image class="icon-feedback" src="/src/static/icons/edit.png" mode="aspectFit" />
-          <text class="menu-title">反馈</text>
-          <text class="menu-arrow">›</text>
+        <view class="menu-cell menu-cell--last" @click="onFeedbackTap">
+          <image class="menu-icon menu-icon--feedback" src="/src/static/icons/edit.png" mode="aspectFit" />
+          <text
+            class="menu-title"
+            :class="loginStatus === 'logged' ? 'menu-title--strong' : 'menu-title--light'"
+          >
+            反馈
+          </text>
+          <view class="menu-cell__tail">
+            <text class="menu-arrow">›</text>
+          </view>
         </view>
       </view>
     </view>
@@ -420,3 +430,513 @@ export default {
   },
 };
 </script>
+
+<style scoped>
+.profile-page.page-container {
+  background-color: #f7f7f7;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-top {
+  flex-shrink: 0;
+  background-color: #ffffff;
+}
+
+.section-unlogged {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 48rpx 56rpx;
+  box-sizing: border-box;
+}
+
+.avatar-placeholder {
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.icon-user {
+  width: 96rpx;
+  height: 96rpx;
+  opacity: 0.45;
+}
+
+.login-hint {
+  margin-top: 28rpx;
+  font-size: 24rpx;
+  color: #b2b2b2;
+  line-height: 1.5;
+}
+
+.wechat-btn {
+  margin-top: 40rpx;
+  width: 100%;
+  max-width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  padding: 0 32rpx;
+  box-sizing: border-box;
+  border-radius: 999rpx;
+  background-color: #58be6a !important;
+  color: #ffffff !important;
+  font-size: 30rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+}
+
+.wechat-btn::after {
+  border: none;
+}
+
+.wechat-btn--hover {
+  opacity: 0.92;
+}
+
+.icon-wechat {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.wechat-btn__text {
+  color: #ffffff;
+  font-size: 30rpx;
+  font-weight: 600;
+}
+
+.section-loading {
+  padding: 80rpx 32rpx 96rpx;
+  text-align: center;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #8b8b8b;
+}
+
+.section-setup {
+  padding: 40rpx 40rpx 56rpx;
+  box-sizing: border-box;
+}
+
+.setup-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1d1d1d;
+  text-align: center;
+}
+
+.setup-subtitle {
+  margin-top: 12rpx;
+  font-size: 26rpx;
+  color: #8b8b8b;
+  text-align: center;
+}
+
+.avatar-picker {
+  position: relative;
+  width: 176rpx;
+  height: 176rpx;
+  margin: 40rpx auto 0;
+  border-radius: 50%;
+  overflow: visible;
+}
+
+.avatar-img {
+  width: 176rpx;
+  height: 176rpx;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+}
+
+.avatar-edit-badge {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  background-color: #ffffff;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-edit {
+  width: 28rpx;
+  height: 28rpx;
+}
+
+.nickname-cell {
+  margin-top: 40rpx;
+  padding: 24rpx 28rpx;
+  background-color: #f7f7f7;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+}
+
+.nickname-label {
+  font-size: 28rpx;
+  color: #666666;
+  width: 100rpx;
+  flex-shrink: 0;
+}
+
+.nickname-input {
+  flex: 1;
+  font-size: 28rpx;
+  color: #1d1d1d;
+  min-height: 44rpx;
+}
+
+.save-btn {
+  margin-top: 48rpx;
+  width: 100%;
+  height: 88rpx;
+  line-height: 88rpx;
+  border-radius: 999rpx;
+  background-color: #58be6a !important;
+  color: #ffffff !important;
+  font-size: 30rpx;
+  font-weight: 600;
+  border: none;
+}
+
+.save-btn::after {
+  border: none;
+}
+
+.save-btn--hover {
+  opacity: 0.92;
+}
+
+.section-logged {
+  padding: 40rpx 40rpx 48rpx;
+  box-sizing: border-box;
+}
+
+.user-card-wrap {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.user-avatar-wrap {
+  width: 120rpx;
+  height: 120rpx;
+  flex-shrink: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  background-color: #f0f0f0;
+}
+
+.user-avatar-wrap--hover {
+  opacity: 0.88;
+}
+
+.user-avatar {
+  width: 120rpx;
+  height: 120rpx;
+}
+
+.user-card-main {
+  flex: 1;
+  margin-left: 28rpx;
+  min-width: 0;
+}
+
+.user-name {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1d1d1d;
+  line-height: 1.4;
+}
+
+.user-logged-row {
+  margin-top: 12rpx;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.user-label {
+  font-size: 24rpx;
+  color: #8b8b8b;
+}
+
+.logout-row {
+  padding: 8rpx 0 8rpx 16rpx;
+}
+
+.logout-row--active {
+  opacity: 0.7;
+}
+
+.logout-row__text {
+  font-size: 24rpx;
+  color: #0052d9;
+}
+
+.menu-section {
+  flex: 1;
+  padding: 24rpx 24rpx 32rpx;
+  box-sizing: border-box;
+  min-height: 0;
+}
+
+.menu-group {
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  overflow: hidden;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+}
+
+.menu-cell {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 28rpx 28rpx 28rpx 24rpx;
+  box-sizing: border-box;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.menu-cell--last {
+  border-bottom: none;
+}
+
+.menu-icon {
+  width: 40rpx;
+  height: 40rpx;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+
+.menu-icon--star {
+  width: 44rpx;
+  height: 44rpx;
+}
+
+.menu-icon--feedback {
+  opacity: 0.55;
+}
+
+.menu-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 30rpx;
+  line-height: 1.4;
+}
+
+.menu-title--strong {
+  color: #1d1d1d;
+  font-weight: 500;
+}
+
+.menu-title--mid {
+  color: #666666;
+  font-weight: 400;
+}
+
+.menu-title--light {
+  color: #a6a6a6;
+  font-weight: 400;
+}
+
+.menu-cell__tail {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  flex-shrink: 0;
+  margin-left: 16rpx;
+}
+
+.menu-note {
+  font-size: 26rpx;
+  color: #c8c8c8;
+  margin-right: 4rpx;
+}
+
+.menu-arrow {
+  font-size: 36rpx;
+  color: #d8d8d8;
+  line-height: 1;
+  font-weight: 300;
+}
+
+.footer {
+  flex-shrink: 0;
+  padding: 16rpx 32rpx 32rpx;
+  text-align: center;
+}
+
+.footer-text {
+  font-size: 22rpx;
+  color: #d0d0d0;
+  line-height: 1.5;
+}
+
+.popup-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background-color: rgba(0, 0, 0, 0.45);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx;
+  box-sizing: border-box;
+}
+
+.edit-profile-popup {
+  width: 100%;
+  max-width: 640rpx;
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.edit-profile-popup__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1d1d1d;
+  text-align: center;
+}
+
+.edit-profile-popup__hint {
+  margin-top: 12rpx;
+  font-size: 24rpx;
+  color: #8b8b8b;
+  text-align: center;
+}
+
+.edit-profile-avatar-outer {
+  margin-top: 32rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.edit-profile-avatar-img {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 50%;
+  background-color: #f0f0f0;
+}
+
+.edit-profile-avatar-label {
+  margin-top: 16rpx;
+  font-size: 24rpx;
+  color: #0052d9;
+}
+
+.edit-profile-nickname {
+  margin-top: 32rpx;
+  padding: 20rpx 24rpx;
+  background-color: #f7f7f7;
+  border-radius: 16rpx;
+}
+
+.edit-profile-label {
+  font-size: 24rpx;
+  color: #8b8b8b;
+  margin-bottom: 12rpx;
+}
+
+.edit-profile-input {
+  font-size: 28rpx;
+  color: #1d1d1d;
+  width: 100%;
+}
+
+.edit-profile-popup__actions {
+  margin-top: 32rpx;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.edit-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 28rpx;
+  border-radius: 16rpx;
+  border: none;
+}
+
+.edit-btn::after {
+  border: none;
+}
+
+.edit-btn--light {
+  background-color: #f0f0f0;
+  color: #666666;
+}
+
+.edit-btn--primary {
+  background-color: #0052d9;
+  color: #ffffff;
+}
+
+.feedback-popup {
+  width: 100%;
+  max-width: 640rpx;
+  background-color: #ffffff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx 32rpx;
+  box-sizing: border-box;
+}
+
+.feedback-popup__title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1d1d1d;
+  text-align: center;
+}
+
+.feedback-popup__textarea {
+  margin-top: 24rpx;
+  width: 100%;
+  min-height: 200rpx;
+  padding: 20rpx;
+  box-sizing: border-box;
+  font-size: 28rpx;
+  background-color: #f7f7f7;
+  border-radius: 16rpx;
+}
+
+.feedback-popup__count {
+  margin-top: 8rpx;
+  font-size: 22rpx;
+  color: #a6a6a6;
+  text-align: right;
+}
+
+.feedback-popup__actions {
+  margin-top: 24rpx;
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+</style>
