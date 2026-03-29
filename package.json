@@ -3,7 +3,8 @@
   "version": "1.0.0",
   "description": "",
   "scripts": {
-    "sync-env": "node scripts/sync-env.cjs"
+    "sync-env": "node scripts/sync-env.cjs",
+    "debug:http": "node scripts/cloudbase-http-debug.cjs"
   },
   "keywords": [],
   "author": "",
