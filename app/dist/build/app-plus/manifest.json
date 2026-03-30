@@ -97,7 +97,7 @@
     "uni-app": {
       "control": "uni-v3",
       "vueVersion": "3",
-      "compilerVersion": "4.84",
+      "compilerVersion": "4.87",
       "nvueCompiler": "uni-app",
       "renderer": "auto",
       "nvue": {
@@ -151,5 +151,5 @@
     }
   },
   "locale": "zh-Hans",
-  "launch_path": "__uniappview.html"
+  "launch_path": "_uniappview.html"
 }

@@ -12,7 +12,7 @@
 </template>
 
 <script>
-import { getSystemMeasure } from 'src/utils/system';
+import { getSystemMeasure } from '@/utils/system';
 
 export default {
   name: 'NavBar',

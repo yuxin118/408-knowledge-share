@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia';
-import { setAccessToken, clearAccessToken, getAccessToken } from 'src/utils/storage';
+import { setAccessToken, clearAccessToken, getAccessToken } from '@/utils/storage';
 
 const STORAGE_IS_LOGGED_IN = 'isLoggedIn';
 const STORAGE_USER_INFO = 'userInfo';

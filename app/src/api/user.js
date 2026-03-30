@@ -1,4 +1,4 @@
-import { requestApi } from 'src/utils/request';
+import { requestApi } from '@/utils/request';
 
 export function fetchCurrentUser() {
   return requestApi({

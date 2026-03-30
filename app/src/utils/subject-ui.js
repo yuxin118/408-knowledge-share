@@ -47,7 +47,7 @@ export const SUBJECT_FALLBACK = {
 
 export function subjectIconUrl(iconBaseName) {
   const name = String(iconBaseName || 'tree-round-dot').replace(/\.png$/i, '');
-  return `/src/static/icons/${name}.png`;
+  return `/static/icons/${name}.png`;
 }
 
 export const SUBJECT_SHORT = {

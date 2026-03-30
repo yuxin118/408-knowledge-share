@@ -42,9 +42,9 @@
 </template>
 
 <script>
-import { fetchChaptersBySubjectId, fetchPointsByChapterId } from 'src/api/knowledge';
-import { SUBJECT_UI } from 'src/utils/subject-ui';
-import NavBar from 'src/components/nav-bar/nav-bar.vue';
+import { fetchChaptersBySubjectId, fetchPointsByChapterId } from '@/api/knowledge';
+import { SUBJECT_UI } from '@/utils/subject-ui';
+import NavBar from '@/components/nav-bar/nav-bar.vue';
 
 const PENDING_KNOWLEDGE_HINT_TEXT = '知识点还未更新，请先复习前面的内容哦！';
 

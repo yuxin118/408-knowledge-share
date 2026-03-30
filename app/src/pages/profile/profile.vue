@@ -5,11 +5,11 @@
     <view class="profile-top">
       <view v-if="loginStatus === 'unlogged'" class="section-unlogged">
         <view class="avatar-placeholder">
-          <image class="icon-user" src="/src/static/icons/user.png" mode="aspectFit" />
+          <image class="icon-user" src="/static/icons/user.png" mode="aspectFit" />
         </view>
         <view class="login-hint">登录后可收藏知识点</view>
         <button class="wechat-btn" hover-class="wechat-btn--hover" @click="onWechatLogin">
-          <image class="icon-wechat" src="/src/static/icons/logo-wechat-stroke-filled.png" mode="aspectFit" />
+          <image class="icon-wechat" src="/static/icons/logo-wechat-stroke-filled.png" mode="aspectFit" />
           <text class="wechat-btn__text">微信一键登录</text>
         </button>
       </view>
@@ -28,7 +28,7 @@
           mode="aspectFill"
         />
         <view class="avatar-edit-badge">
-          <image class="icon-edit" src="/src/static/icons/edit.png" mode="aspectFit" />
+          <image class="icon-edit" src="/static/icons/edit.png" mode="aspectFit" />
         </view>
       </view>
       <view class="nickname-cell">
@@ -73,7 +73,7 @@
     <view class="menu-section">
       <view class="menu-group">
         <view class="menu-cell" @click="onFavoriteTap">
-          <image class="menu-icon menu-icon--star" src="/src/static/icons/star_filled.png" mode="aspectFit" />
+          <image class="menu-icon menu-icon--star" src="/static/icons/star_filled.png" mode="aspectFit" />
           <text
             class="menu-title"
             :class="loginStatus === 'logged' ? 'menu-title--strong' : 'menu-title--mid'"
@@ -86,14 +86,14 @@
           </view>
         </view>
         <view class="menu-cell" @click="onAboutTap">
-          <image class="menu-icon" src="/src/static/icons/info-circle-filled.png" mode="aspectFit" />
+          <image class="menu-icon" src="/static/icons/info-circle-filled.png" mode="aspectFit" />
           <text class="menu-title menu-title--strong">说明</text>
           <view class="menu-cell__tail">
             <text class="menu-arrow">›</text>
           </view>
         </view>
         <view class="menu-cell menu-cell--last" @click="onFeedbackTap">
-          <image class="menu-icon menu-icon--feedback" src="/src/static/icons/edit.png" mode="aspectFit" />
+          <image class="menu-icon menu-icon--feedback" src="/static/icons/edit.png" mode="aspectFit" />
           <text
             class="menu-title"
             :class="loginStatus === 'logged' ? 'menu-title--strong' : 'menu-title--light'"
@@ -172,11 +172,11 @@
 </template>
 
 <script>
-import { developmentLogin } from 'src/api/auth';
-import { updateUserProfile } from 'src/api/user';
-import { submitUserFeedback } from 'src/api/feedback';
-import { useAppStore } from 'src/stores/app';
-import NavBar from 'src/components/nav-bar/nav-bar.vue';
+import { developmentLogin } from '@/api/auth';
+import { updateUserProfile } from '@/api/user';
+import { submitUserFeedback } from '@/api/feedback';
+import { useAppStore } from '@/stores/app';
+import NavBar from '@/components/nav-bar/nav-bar.vue';
 
 const DEFAULT_AVATAR =
   'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0';

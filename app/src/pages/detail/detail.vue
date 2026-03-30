@@ -19,7 +19,7 @@
           <view class="detail-header__star" @click="onToggleFavorite">
             <image
               class="detail-header__star-img"
-              :src="isFavorited ? '/src/static/icons/star_filled.png' : '/src/static/icons/star.png'"
+              :src="isFavorited ? '/static/icons/star_filled.png' : '/static/icons/star.png'"
               mode="aspectFit"
             />
           </view>
@@ -59,14 +59,14 @@
           :class="{ 'nav-btn--disabled': !hasPrev }"
           @click="onPrev"
         >
-          <image class="nav-btn__img" src="/src/static/icons/chevron-left.png" mode="aspectFit" />
+          <image class="nav-btn__img" src="/static/icons/chevron-left.png" mode="aspectFit" />
         </view>
         <view
           class="nav-btn nav-btn--next"
           :class="{ 'nav-btn--disabled': !hasNext }"
           @click="onNext"
         >
-          <image class="nav-btn__img nav-btn__img--next" src="/src/static/icons/chevron-right.png" mode="aspectFit" />
+          <image class="nav-btn__img nav-btn__img--next" src="/static/icons/chevron-right.png" mode="aspectFit" />
         </view>
       </view>
     </view>
@@ -85,10 +85,10 @@
 </template>
 
 <script>
-import { fetchPointDetail } from 'src/api/knowledge';
-import { toggleFavorite } from 'src/api/favorites';
-import { useAppStore } from 'src/stores/app';
-import NavBar from 'src/components/nav-bar/nav-bar.vue';
+import { fetchPointDetail } from '@/api/knowledge';
+import { toggleFavorite } from '@/api/favorites';
+import { useAppStore } from '@/stores/app';
+import NavBar from '@/components/nav-bar/nav-bar.vue';
 
 const pendingHintText = '知识点还未更新，请先复习前面的内容哦！';
 

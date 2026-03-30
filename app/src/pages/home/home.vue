@@ -5,7 +5,7 @@
       <view class="header-subtitle">计算机考研408·知识点速查</view>
     </view>
 
-    <scroll-view scroll-y class="scroll-content" enable-flex>
+    <scroll-view scroll-y class="scroll-content" :style="scrollViewStyle" enable-flex>
       <view class="subject-grid">
         <view
           v-for="s in subjects"
@@ -25,7 +25,7 @@
 
       <view class="tips-card">
         <view class="tips-card__icon">
-          <image class="tips-card__icon-img" src="/src/static/icons/info-circle-filled.png" mode="aspectFit" />
+          <image class="tips-card__icon-img" src="/static/icons/info-circle-filled.png" mode="aspectFit" />
         </view>
         <view class="tips-card__content">
           <view class="tips-card__title">学习小贴士</view>
@@ -41,15 +41,21 @@
 </template>
 
 <script>
-import { fetchSubjects } from 'src/api/knowledge';
-import { SUBJECT_UI, SUBJECT_FALLBACK, subjectIconUrl } from 'src/utils/subject-ui';
+import { fetchSubjects } from '@/api/knowledge';
+import { SUBJECT_UI, SUBJECT_FALLBACK, subjectIconUrl } from '@/utils/subject-ui';
 
 export default {
   data() {
     return {
       headerPaddingTop: '24px',
+      scrollHeight: 0,
       subjects: [],
     };
+  },
+  computed: {
+    scrollViewStyle() {
+      return this.scrollHeight > 0 ? `height: ${this.scrollHeight}px; width: 100%;` : 'flex: 1; width: 100%;';
+    },
   },
   onLoad() {
     try {
@@ -60,6 +66,21 @@ export default {
       this.headerPaddingTop = '24px';
     }
     this.loadSubjects();
+  },
+  onReady() {
+    try {
+      const query = uni.createSelectorQuery().in(this);
+      query.select('.header').boundingClientRect((headerRect) => {
+        const sys = uni.getSystemInfoSync();
+        const rpxRatio = sys.screenWidth / 750;
+        const tabBarHeight = Math.ceil(98 * rpxRatio);
+        const safeBottom = (sys.safeAreaInsets && sys.safeAreaInsets.bottom) ? sys.safeAreaInsets.bottom : 0;
+        const headerHeight = headerRect ? headerRect.height : 80;
+        this.scrollHeight = sys.windowHeight - headerHeight - tabBarHeight - safeBottom;
+      }).exec();
+    } catch (e) {
+      console.error('[home] calc scrollHeight', e);
+    }
   },
   onShow() {
     this.updateTabBar(0);
@@ -124,8 +145,8 @@ export default {
 .page-container {
   background-color: #f5f6f7;
   padding-top: 55rpx;
-  height: 100vh;
-  min-height: 100vh;
+  height: 100%;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
   box-sizing: border-box;
@@ -152,24 +173,25 @@ export default {
 
 .scroll-content {
   flex: 1;
-  min-height: 0;
-  height: 0;
   width: 100%;
+  overflow: hidden;
 }
 
 .subject-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 24rpx;
+  display: flex;
+  flex-wrap: wrap;
   padding: 32rpx 24rpx 0;
+  margin: -12rpx;
 }
 
 .subject-card {
+  width: calc(50% - 24rpx);
+  margin: 12rpx;
   background-color: #ffffff;
   border-radius: 24rpx;
   padding: 32rpx;
   box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
-  transition: transform 0.2s ease;
+  box-sizing: border-box;
 }
 
 .subject-card--active {

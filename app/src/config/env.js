@@ -1,4 +1,4 @@
-import { APP_API_BASE_URL } from 'src/config/env.generated';
+import { APP_API_BASE_URL } from '@/config/env.generated';
 
 export function getApiBaseUrl() {
   if (typeof APP_API_BASE_URL === 'string' && APP_API_BASE_URL.trim()) {

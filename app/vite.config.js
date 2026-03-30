@@ -12,7 +12,12 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pathSrc = path.resolve(__dirname, 'src');
 
-/** App 编译产物目录需含与官方一致的 manifest.json，否则 HBuilderX 云打包日志会出现 manifest false / compilerPackageResource false */
+/**
+ * App 编译后处理：
+ * 1. 写入 HBuilderX 云打包要求的 manifest.json
+ * 2. 将 index.html 复制为 _uniappview.html（原生 5+ Runtime 固定查找此文件名）
+ *    并更新 manifest.json 的 launch_path 指向 _uniappview.html
+ */
 function emitAppManifestForHBuilderX() {
   return {
     name: 'emit-app-manifest-hbuilderx',
@@ -23,15 +28,27 @@ function emitAppManifestForHBuilderX() {
       const outputDir = process.env.UNI_OUTPUT_DIR;
       const inputDir = process.env.UNI_INPUT_DIR || path.resolve(process.cwd(), 'src');
       if (!outputDir || !fs.existsSync(outputDir)) return;
+
       const manifestJson = normalizeAppManifestJson(
         parseManifestJsonOnce(inputDir),
         parsePagesJsonOnce(inputDir, 'app'),
       );
+
+      // 原生 5+ Runtime 固定以 _uniappview.html 为入口，需与 launch_path 对应
+      manifestJson.launch_path = '_uniappview.html';
+
       fs.writeFileSync(
         path.join(outputDir, 'manifest.json'),
         JSON.stringify(manifestJson, null, 2),
         'utf8',
       );
+
+      // CLI 编译产物入口为 index.html，复制一份为原生运行时所需的 _uniappview.html
+      const indexHtmlPath = path.join(outputDir, 'index.html');
+      const uniAppViewPath = path.join(outputDir, '_uniappview.html');
+      if (fs.existsSync(indexHtmlPath)) {
+        fs.copyFileSync(indexHtmlPath, uniAppViewPath);
+      }
     },
   };
 }
@@ -50,7 +67,6 @@ export default defineConfig(({ command }) => ({
   resolve: {
     alias: {
       '@': pathSrc,
-      src: pathSrc,
     },
   },
 }));

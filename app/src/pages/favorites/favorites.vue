@@ -24,14 +24,14 @@
             </view>
             <view class="fav-item__name">{{ item.name }}</view>
           </view>
-          <image class="fav-item__icon" src="/src/static/icons/star_filled.png" mode="aspectFit" />
+          <image class="fav-item__icon" src="/static/icons/star_filled.png" mode="aspectFit" />
         </view>
       </view>
     </scroll-view>
 
     <view v-else class="empty-wrapper">
       <view class="empty-icon-wrap">
-        <image class="empty-icon" src="/src/static/icons/star_filled.png" mode="aspectFit" />
+        <image class="empty-icon" src="/static/icons/star_filled.png" mode="aspectFit" />
       </view>
       <text class="empty-title">暂无收藏</text>
       <view class="empty-tip">浏览知识点时点击星号即可收藏</view>
@@ -40,10 +40,10 @@
 </template>
 
 <script>
-import { fetchKnowledgePointsByKpIds } from 'src/api/knowledge';
-import { SUBJECT_SHORT, SUBJECT_THEME } from 'src/utils/subject-ui';
-import { useAppStore } from 'src/stores/app';
-import NavBar from 'src/components/nav-bar/nav-bar.vue';
+import { fetchKnowledgePointsByKpIds } from '@/api/knowledge';
+import { SUBJECT_SHORT, SUBJECT_THEME } from '@/utils/subject-ui';
+import { useAppStore } from '@/stores/app';
+import NavBar from '@/components/nav-bar/nav-bar.vue';
 
 export default {
   components: { NavBar },

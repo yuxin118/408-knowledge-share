@@ -4,3 +4,6 @@ node_moudles
 miniprogram_npm
 miniprogram/config/env.ts
 node_modules
+app/node_modules
+app/dist
+app/unpackage

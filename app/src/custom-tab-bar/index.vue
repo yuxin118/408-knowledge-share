@@ -3,19 +3,19 @@
     <view class="tabbar">
       <view class="tab-item" hover-class="tab-item--hover" @click="switchTab(0)">
         <image class="tab-icon" :src="homeIconSrc" mode="aspectFit" />
-        <text class="tab-text" :class="{ 'tab-text--active': selected === 0 }">é¦–é¡µ</text>
+        <text class="tab-text" :class="{ 'tab-text--active': selected === 0 }">Ê×Ò³¡µ</text>
       </view>
       <view class="tab-item" hover-class="tab-item--hover" @click="switchTab(1)">
         <image class="tab-icon" :src="userIconSrc" mode="aspectFit" />
-        <text class="tab-text" :class="{ 'tab-text--active': selected === 1 }">æˆ‘çš„</text>
+        <text class="tab-text" :class="{ 'tab-text--active': selected === 1 }">ÎÒµÄ</text>
       </view>
     </view>
   </view>
 </template>
 
 <script>
-import homeIcon from 'src/static/icons/home.png';
-import userIcon from 'src/static/icons/user.png';
+import homeIcon from '@/static/icons/home.png';
+import userIcon from '@/static/icons/user.png';
 
 export default {
   data() {

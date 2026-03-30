@@ -1,5 +1,5 @@
-import { getApiBaseUrl } from 'src/config/env';
-import { getAccessToken } from 'src/utils/storage';
+import { getApiBaseUrl } from '@/config/env';
+import { getAccessToken } from '@/utils/storage';
 
 function joinUrl(base, pathname) {
   const b = base.replace(/\/$/, '');

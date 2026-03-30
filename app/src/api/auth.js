@@ -1,5 +1,5 @@
-import { requestApi } from 'src/utils/request';
-import { setAccessToken } from 'src/utils/storage';
+import { requestApi } from '@/utils/request';
+import { setAccessToken } from '@/utils/storage';
 
 export async function developmentLogin(openId) {
   const data = await requestApi({

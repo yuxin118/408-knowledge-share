@@ -41,9 +41,9 @@
 </template>
 
 <script>
-import { fetchChaptersBySubjectId, fetchSubjects } from 'src/api/knowledge';
-import { SUBJECT_FALLBACK, SUBJECT_UI, subjectIconUrl as iconUrl } from 'src/utils/subject-ui';
-import NavBar from 'src/components/nav-bar/nav-bar.vue';
+import { fetchChaptersBySubjectId, fetchSubjects } from '@/api/knowledge';
+import { SUBJECT_FALLBACK, SUBJECT_UI, subjectIconUrl as iconUrl } from '@/utils/subject-ui';
+import NavBar from '@/components/nav-bar/nav-bar.vue';
 
 export default {
   components: { NavBar },
