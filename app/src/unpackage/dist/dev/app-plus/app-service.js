@@ -55,34 +55,18 @@ if (uni.restoreGlobal) {
     }
     return "";
   }
-  const ACCESS_TOKEN_STORAGE_KEY = "APP_ACCESS_TOKEN";
-  function setAccessToken(accessToken) {
-    uni.setStorageSync(ACCESS_TOKEN_STORAGE_KEY, accessToken || "");
-  }
-  function getAccessToken() {
-    return uni.getStorageSync(ACCESS_TOKEN_STORAGE_KEY) || "";
-  }
-  function clearAccessToken() {
-    uni.removeStorageSync(ACCESS_TOKEN_STORAGE_KEY);
-  }
   function joinUrl(base, pathname) {
     const b = base.replace(/\/$/, "");
     const p = pathname.startsWith("/") ? pathname : `/${pathname}`;
     return `${b}${p}`;
   }
-  function requestApi({ pathname, method = "GET", data = null, requiresAuth = false }) {
+  function requestApi({ pathname, method = "GET", data = null }) {
     const base = getApiBaseUrl();
     if (!base) {
       return Promise.reject(new Error("API_BASE_URL 未配置"));
     }
     const url = joinUrl(base, pathname);
     const header = { "Content-Type": "application/json" };
-    if (requiresAuth) {
-      const token = getAccessToken();
-      if (token) {
-        header.Authorization = `Bearer ${token}`;
-      }
-    }
     return new Promise((resolve, reject) => {
       uni.request({
         url,
@@ -90,7 +74,20 @@ if (uni.restoreGlobal) {
         data,
         header,
         success: (res) => {
-          const body = res.data;
+          const status = res.statusCode;
+          if (typeof status === "number" && (status < 200 || status >= 300)) {
+            reject(new Error(`请求失败 HTTP ${status}`));
+            return;
+          }
+          let body = res.data;
+          if (typeof body === "string") {
+            try {
+              body = JSON.parse(body);
+            } catch {
+              reject(new Error(`无效响应 HTTP ${status || ""}`.trim()));
+              return;
+            }
+          }
           if (!body || typeof body !== "object") {
             reject(new Error("无效响应"));
             return;
@@ -102,7 +99,8 @@ if (uni.restoreGlobal) {
           resolve(body.data);
         },
         fail: (err) => {
-          reject(err && err.errMsg ? new Error(err.errMsg) : new Error("网络错误"));
+          const msg = err && err.errMsg ? String(err.errMsg) : "网络错误";
+          reject(new Error(msg));
         }
       });
     });
@@ -110,30 +108,26 @@ if (uni.restoreGlobal) {
   function fetchSubjects() {
     return requestApi({
       pathname: "/knowledge/subjects",
-      method: "GET",
-      requiresAuth: false
+      method: "GET"
     });
   }
   function fetchChaptersBySubjectId(subjectId) {
     return requestApi({
       pathname: `/knowledge/chapters?subjectId=${encodeURIComponent(String(subjectId))}`,
-      method: "GET",
-      requiresAuth: false
+      method: "GET"
     });
   }
   function fetchPointsByChapterId(chapterId) {
     return requestApi({
       pathname: `/knowledge/points?chapterId=${encodeURIComponent(String(chapterId))}`,
-      method: "GET",
-      requiresAuth: false
+      method: "GET"
     });
   }
   function fetchPointDetail({ kpId, kpIndexHint }) {
     const kpIndexHintPart = kpIndexHint === void 0 || kpIndexHint === null ? "" : `&kpIndexHint=${encodeURIComponent(String(kpIndexHint))}`;
     return requestApi({
       pathname: `/knowledge/point-detail?kpId=${encodeURIComponent(String(kpId))}${kpIndexHintPart}`,
-      method: "GET",
-      requiresAuth: false
+      method: "GET"
     });
   }
   function fetchKnowledgePointsByKpIds(kpIds) {
@@ -144,8 +138,7 @@ if (uni.restoreGlobal) {
     const kpIdsParam = list.map((x) => encodeURIComponent(String(x))).join(",");
     return requestApi({
       pathname: `/knowledge/points-by-kp-ids?kpIds=${kpIdsParam}`,
-      method: "GET",
-      requiresAuth: false
+      method: "GET"
     });
   }
   const SUBJECT_UI = {
@@ -208,7 +201,7 @@ if (uni.restoreGlobal) {
     os: "warning",
     cn: "danger"
   };
-  const _imports_4 = "/static/icons/info-circle-filled.png";
+  const _imports_1$1 = "/static/icons/info-circle-filled.png";
   const _export_sfc = (sfc, props) => {
     const target = sfc.__vccOpts || sfc;
     for (const [key, val] of props) {
@@ -387,7 +380,7 @@ if (uni.restoreGlobal) {
             vue.createElementVNode("view", { class: "tips-card__icon" }, [
               vue.createElementVNode("image", {
                 class: "tips-card__icon-img",
-                src: _imports_4,
+                src: _imports_1$1,
                 mode: "aspectFit"
               })
             ]),
@@ -453,24 +446,25 @@ if (uni.restoreGlobal) {
       },
       [
         vue.createElementVNode("view", { class: "nav-bar__row" }, [
-          $props.showBack ? (vue.openBlock(), vue.createElementBlock("view", {
-            key: 0,
-            class: "nav-bar__back",
-            onClick: _cache[0] || (_cache[0] = (...args) => $options.onBack && $options.onBack(...args))
-          }, [
-            vue.createElementVNode("text", { class: "nav-bar__back-icon" }, "‹")
-          ])) : (vue.openBlock(), vue.createElementBlock("view", {
-            key: 1,
-            class: "nav-bar__back nav-bar__back--placeholder"
-          })),
-          vue.createElementVNode(
-            "text",
-            { class: "nav-bar__title" },
-            vue.toDisplayString($props.title),
-            1
-            /* TEXT */
-          ),
-          vue.createElementVNode("view", { class: "nav-bar__right" })
+          vue.createElementVNode("view", { class: "nav-bar__side nav-bar__side--left" }, [
+            $props.showBack ? (vue.openBlock(), vue.createElementBlock("view", {
+              key: 0,
+              class: "nav-bar__back",
+              onClick: _cache[0] || (_cache[0] = (...args) => $options.onBack && $options.onBack(...args))
+            }, [
+              vue.createElementVNode("text", { class: "nav-bar__back-icon" }, "‹")
+            ])) : vue.createCommentVNode("v-if", true)
+          ]),
+          vue.createElementVNode("view", { class: "nav-bar__title-wrap" }, [
+            vue.createElementVNode(
+              "text",
+              { class: "nav-bar__title" },
+              vue.toDisplayString($props.title),
+              1
+              /* TEXT */
+            )
+          ]),
+          vue.createElementVNode("view", { class: "nav-bar__side nav-bar__side--right" })
         ])
       ],
       4
@@ -478,34 +472,6 @@ if (uni.restoreGlobal) {
     );
   }
   const __easycom_0 = /* @__PURE__ */ _export_sfc(_sfc_main$6, [["render", _sfc_render$6], ["__scopeId", "data-v-e9345f2e"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/components/nav-bar/nav-bar.vue"]]);
-  async function developmentLogin(openId) {
-    const data = await requestApi({
-      pathname: "/auth/dev-login",
-      method: "POST",
-      data: { openId },
-      requiresAuth: false
-    });
-    if (data && data.accessToken) {
-      setAccessToken(data.accessToken);
-    }
-    return data;
-  }
-  function updateUserProfile({ nickName, avatarUrl }) {
-    return requestApi({
-      pathname: "/user/update-profile",
-      method: "POST",
-      data: { nickName, avatarUrl },
-      requiresAuth: true
-    });
-  }
-  function submitUserFeedback(content) {
-    return requestApi({
-      pathname: "/user/feedback",
-      method: "POST",
-      data: { content },
-      requiresAuth: true
-    });
-  }
   var isVue2 = false;
   function set(target, key, val) {
     if (Array.isArray(target)) {
@@ -1948,15 +1914,11 @@ This will fail in production.`);
     useStore.$id = id;
     return useStore;
   }
-  const STORAGE_IS_LOGGED_IN = "isLoggedIn";
   const STORAGE_USER_INFO = "userInfo";
-  const STORAGE_OPEN_ID = "openId";
   const STORAGE_FAVORITES = "favorites";
   const useAppStore = defineStore("app", {
     state: () => ({
-      isLoggedIn: false,
       userInfo: null,
-      openId: "",
       favorites: []
     }),
     getters: {
@@ -1965,47 +1927,43 @@ This will fail in production.`);
     actions: {
       hydrateFromStorage() {
         try {
-          const token = getAccessToken();
           const userInfo = uni.getStorageSync(STORAGE_USER_INFO);
-          const openId = uni.getStorageSync(STORAGE_OPEN_ID) || "";
           const favorites = uni.getStorageSync(STORAGE_FAVORITES);
-          this.isLoggedIn = Boolean(token);
           this.userInfo = userInfo && typeof userInfo === "object" ? userInfo : null;
-          this.openId = openId;
           this.favorites = Array.isArray(favorites) ? favorites : [];
         } catch {
-          this.isLoggedIn = false;
           this.userInfo = null;
-          this.openId = "";
           this.favorites = [];
         }
       },
-      completeLogin(userInfo, favoritesFromServer, accessToken, openId) {
-        if (accessToken) {
-          setAccessToken(accessToken);
-        }
-        this.isLoggedIn = true;
-        this.userInfo = {
-          nickName: userInfo.nickName || "",
-          avatarUrl: userInfo.avatarUrl || ""
+      /** 本地昵称、头像（头像可为本地 savedFilePath 或网络 URL） */
+      saveLocalProfile({ nickName, avatarUrl }) {
+        const next = {
+          nickName: nickName || "",
+          avatarUrl: avatarUrl || ""
         };
-        this.openId = openId || "";
-        const incoming = Array.isArray(favoritesFromServer) ? favoritesFromServer : [];
-        const merged = [.../* @__PURE__ */ new Set([...incoming, ...this.favorites])];
-        this.favorites = merged;
-        uni.setStorageSync(STORAGE_IS_LOGGED_IN, true);
-        uni.setStorageSync(STORAGE_USER_INFO, this.userInfo);
-        uni.setStorageSync(STORAGE_OPEN_ID, this.openId);
-        uni.setStorageSync(STORAGE_FAVORITES, merged);
+        this.userInfo = next;
+        uni.setStorageSync(STORAGE_USER_INFO, next);
       },
-      clearLoginSession() {
-        clearAccessToken();
-        this.isLoggedIn = false;
-        this.userInfo = null;
-        this.openId = "";
-        uni.removeStorageSync(STORAGE_IS_LOGGED_IN);
-        uni.removeStorageSync(STORAGE_USER_INFO);
-        uni.removeStorageSync(STORAGE_OPEN_ID);
+      /** 切换收藏并写入 uni.setStorage */
+      toggleFavoriteKp(kpId) {
+        const id = String(kpId || "").trim();
+        if (!id) {
+          return { isFavorited: false, favorites: this.favorites };
+        }
+        const set2 = new Set(Array.isArray(this.favorites) ? [...this.favorites] : []);
+        let isFavorited;
+        if (set2.has(id)) {
+          set2.delete(id);
+          isFavorited = false;
+        } else {
+          set2.add(id);
+          isFavorited = true;
+        }
+        const next = [...set2];
+        this.favorites = next;
+        uni.setStorageSync(STORAGE_FAVORITES, next);
+        return { isFavorited, favorites: next };
       },
       setFavorites(list) {
         const next = Array.isArray(list) ? [...list] : [];
@@ -2014,30 +1972,18 @@ This will fail in production.`);
       }
     }
   });
-  const _imports_0$2 = "/static/icons/user.png";
-  const _imports_1$1 = "/static/icons/logo-wechat-stroke-filled.png";
-  const _imports_2 = "/static/icons/edit.png";
+  const defaultAvatarImg = "/assets/icon_day.d16fa55d.png";
   const _imports_0$1 = "/static/icons/star_filled.png";
-  const DEFAULT_AVATAR = "https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0";
-  const ABOUT_DIALOG_CONTENT = "本小程序中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。\n\n如有疑问请联系wx：blingc_l";
-  function getOrCreateStableOpenId() {
-    let oid = uni.getStorageSync("H5_OPEN_ID");
-    if (!oid) {
-      oid = `h5-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-      uni.setStorageSync("H5_OPEN_ID", oid);
-    }
-    return oid;
-  }
+  const _imports_2 = "/static/icons/edit.png";
+  const ABOUT_DIALOG_CONTENT = "本应用中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。\n\n如有疑问请联系wx：blingc_l";
   const _sfc_main$5 = {
     components: { NavBar: __easycom_0 },
     data() {
       return {
-        loginStatus: "unlogged",
         nickName: "",
-        avatarUrl: DEFAULT_AVATAR,
-        tempAvatarUrl: "",
-        defaultAvatar: DEFAULT_AVATAR,
-        setupLoading: false,
+        /** 自定义头像本地路径；空字符串表示使用默认图（打包后的 icon_day） */
+        avatarUrl: "",
+        defaultAvatarUrl: defaultAvatarImg,
         showEditProfilePopup: false,
         editTempAvatarUrl: "",
         editNickName: "",
@@ -2054,9 +2000,16 @@ This will fail in production.`);
       },
       feedbackCharCount() {
         return String(this.feedbackText || "").length;
+      },
+      displayAvatar() {
+        return this.avatarUrl ? this.avatarUrl : this.defaultAvatarUrl;
+      },
+      editDialogAvatar() {
+        return this.editTempAvatarUrl || this.displayAvatar;
       }
     },
     onShow() {
+      useAppStore().hydrateFromStorage();
       this.updateTabBar(1);
       this.syncFromStore();
     },
@@ -2071,90 +2024,21 @@ This will fail in production.`);
       },
       syncFromStore() {
         const appStore = useAppStore();
-        if (appStore.isLoggedIn && appStore.userInfo) {
+        if (appStore.userInfo) {
           const info = appStore.userInfo;
-          this.loginStatus = "logged";
           this.nickName = info.nickName || "";
-          this.avatarUrl = info.avatarUrl || DEFAULT_AVATAR;
+          const raw = info.avatarUrl ? String(info.avatarUrl) : "";
+          if (!raw || raw === "/static/icons/icon_day.png") {
+            this.avatarUrl = "";
+          } else {
+            this.avatarUrl = raw;
+          }
         } else {
-          this.loginStatus = "unlogged";
           this.nickName = "";
-          this.avatarUrl = DEFAULT_AVATAR;
+          this.avatarUrl = "";
         }
-      },
-      async onWechatLogin() {
-        this.loginStatus = "loading";
-        try {
-          const openId = getOrCreateStableOpenId();
-          const data = await developmentLogin(openId);
-          if (!data || !data.accessToken) {
-            throw new Error("登录失败，请重试");
-          }
-          const ui = data.userInfo || {};
-          if (data.isNewUser || !ui.nickName) {
-            this.loginStatus = "setup";
-            this.tempAvatarUrl = "";
-            this.nickName = "";
-            return;
-          }
-          this._completeLogin(
-            { nickName: ui.nickName, avatarUrl: ui.avatarUrl || DEFAULT_AVATAR },
-            ui.favorites || [],
-            data.accessToken,
-            ui.openId || openId
-          );
-        } catch (err) {
-          formatAppLog("error", "at pages/profile/profile.vue:272", "[profile] login", err);
-          this.loginStatus = "unlogged";
-          uni.showToast({ title: err && err.message || "登录失败", icon: "none" });
-        }
-      },
-      onPickAvatar() {
-        uni.chooseImage({
-          count: 1,
-          sizeType: ["compressed"],
-          sourceType: ["album", "camera"],
-          success: (res) => {
-            const path = res.tempFilePaths && res.tempFilePaths[0];
-            if (path)
-              this.tempAvatarUrl = path;
-          }
-        });
-      },
-      async onSaveProfile() {
-        const name = (this.nickName || "").trim();
-        if (!name) {
-          uni.showToast({ title: "请输入昵称", icon: "none" });
-          return;
-        }
-        this.setupLoading = true;
-        try {
-          const avatarUrl = this.tempAvatarUrl || DEFAULT_AVATAR;
-          const data = await updateUserProfile({ nickName: name, avatarUrl });
-          const openId = getOrCreateStableOpenId();
-          this._completeLogin(
-            { nickName: data && data.nickName || name, avatarUrl: data && data.avatarUrl || avatarUrl },
-            data && data.favorites || [],
-            null,
-            data && data.openId || openId
-          );
-        } catch (err) {
-          uni.showToast({ title: err && err.message || "保存失败", icon: "none" });
-        } finally {
-          this.setupLoading = false;
-        }
-      },
-      _completeLogin(userInfo, favoritesFromServer, accessToken, openIdFromAuth) {
-        const appStore = useAppStore();
-        appStore.completeLogin(userInfo, favoritesFromServer, accessToken, openIdFromAuth);
-        this.loginStatus = "logged";
-        this.nickName = userInfo.nickName || "";
-        this.avatarUrl = userInfo.avatarUrl || DEFAULT_AVATAR;
-        uni.showToast({ title: "登录成功", icon: "none" });
       },
       onOpenEditProfile() {
-        if (this.loginStatus !== "logged")
-          return;
         this.showEditProfilePopup = true;
         this.editTempAvatarUrl = "";
         this.editNickName = this.nickName || "";
@@ -2183,18 +2067,26 @@ This will fail in production.`);
           uni.showToast({ title: "请输入昵称", icon: "none" });
           return;
         }
-        const finalAvatar = this.editTempAvatarUrl || this.avatarUrl || DEFAULT_AVATAR;
         this.editProfileLoading = true;
         uni.showLoading({ title: "保存中", mask: true });
         try {
-          await updateUserProfile({ nickName: nick, avatarUrl: finalAvatar });
+          let avatarPath = "";
+          if (this.editTempAvatarUrl) {
+            if (this.editTempAvatarUrl.indexOf("http") === 0) {
+              avatarPath = this.editTempAvatarUrl;
+            } else {
+              avatarPath = await this._saveAvatarToLocal(this.editTempAvatarUrl);
+            }
+          } else {
+            avatarPath = this.avatarUrl || "";
+          }
           const appStore = useAppStore();
-          appStore.userInfo = { nickName: nick, avatarUrl: finalAvatar };
-          uni.setStorageSync("userInfo", appStore.userInfo);
+          appStore.saveLocalProfile({ nickName: nick, avatarUrl: avatarPath });
           this.nickName = nick;
-          this.avatarUrl = finalAvatar;
+          this.avatarUrl = avatarPath;
           this.showEditProfilePopup = false;
-          uni.showToast({ title: "已更新资料", icon: "none" });
+          this.editTempAvatarUrl = "";
+          uni.showToast({ title: "已保存到本机", icon: "none" });
         } catch (err) {
           uni.showToast({ title: err && err.message || "保存失败", icon: "none" });
         } finally {
@@ -2202,27 +2094,20 @@ This will fail in production.`);
           this.editProfileLoading = false;
         }
       },
-      onLogoutTap() {
-        uni.showModal({
-          title: "提示",
-          content: "确定退出登录吗？",
-          success: (res) => {
-            if (!res.confirm)
-              return;
-            const appStore = useAppStore();
-            appStore.clearLoginSession();
-            this.loginStatus = "unlogged";
-            this.nickName = "";
-            this.avatarUrl = DEFAULT_AVATAR;
-            uni.showToast({ title: "已退出登录", icon: "none" });
+      _saveAvatarToLocal(tempFilePath) {
+        return new Promise((resolve) => {
+          if (!tempFilePath || tempFilePath.indexOf("http") === 0) {
+            resolve(tempFilePath || "");
+            return;
           }
+          uni.saveFile({
+            tempFilePath,
+            success: (res) => resolve(res.savedFilePath || tempFilePath),
+            fail: () => resolve(tempFilePath)
+          });
         });
       },
       onFavoriteTap() {
-        if (this.loginStatus !== "logged") {
-          uni.showToast({ title: "请先登录", icon: "none" });
-          return;
-        }
         uni.navigateTo({ url: "/pages/favorites/favorites" });
       },
       onAboutTap() {
@@ -2234,10 +2119,6 @@ This will fail in production.`);
         });
       },
       onFeedbackTap() {
-        if (this.loginStatus !== "logged") {
-          uni.showToast({ title: "请先登录", icon: "none" });
-          return;
-        }
         this.showFeedbackPopup = true;
         this.feedbackText = "";
       },
@@ -2246,23 +2127,26 @@ This will fail in production.`);
         this.feedbackText = "";
         this.feedbackSubmitting = false;
       },
-      async onFeedbackSubmit() {
+      onFeedbackSubmit() {
         const text = (this.feedbackText || "").trim();
         if (!text) {
           uni.showToast({ title: "请输入反馈内容", icon: "none" });
           return;
         }
         this.feedbackSubmitting = true;
-        uni.showLoading({ title: "提交中", mask: true });
         try {
-          await submitUserFeedback(text);
-          this.showFeedbackPopup = false;
-          this.feedbackText = "";
-          uni.showToast({ title: "感谢反馈", icon: "none" });
-        } catch (err) {
-          uni.showToast({ title: err && err.message || "提交失败", icon: "none" });
+          uni.setClipboardData({
+            data: text,
+            success: () => {
+              this.showFeedbackPopup = false;
+              this.feedbackText = "";
+              uni.showToast({ title: "已复制到剪贴板", icon: "none" });
+            },
+            fail: () => {
+              uni.showToast({ title: "复制失败", icon: "none" });
+            }
+          });
         } finally {
-          uni.hideLoading();
           this.feedbackSubmitting = false;
         }
       }
@@ -2276,146 +2160,45 @@ This will fail in production.`);
         "show-back": false
       }),
       vue.createElementVNode("view", { class: "profile-top" }, [
-        $data.loginStatus === "unlogged" ? (vue.openBlock(), vue.createElementBlock("view", {
-          key: 0,
-          class: "section-unlogged"
+        vue.createElementVNode("view", {
+          class: "section-user",
+          "hover-class": "section-user--hover",
+          onClick: _cache[0] || (_cache[0] = (...args) => $options.onOpenEditProfile && $options.onOpenEditProfile(...args))
         }, [
-          vue.createElementVNode("view", { class: "avatar-placeholder" }, [
+          vue.createElementVNode("view", { class: "user-avatar-ring" }, [
             vue.createElementVNode("image", {
-              class: "icon-user",
-              src: _imports_0$2,
-              mode: "aspectFit"
-            })
-          ]),
-          vue.createElementVNode("view", { class: "login-hint" }, "登录后可收藏知识点"),
-          vue.createElementVNode("button", {
-            class: "wechat-btn",
-            "hover-class": "wechat-btn--hover",
-            onClick: _cache[0] || (_cache[0] = (...args) => $options.onWechatLogin && $options.onWechatLogin(...args))
-          }, [
-            vue.createElementVNode("image", {
-              class: "icon-wechat",
-              src: _imports_1$1,
-              mode: "aspectFit"
-            }),
-            vue.createElementVNode("text", { class: "wechat-btn__text" }, "微信一键登录")
-          ])
-        ])) : $data.loginStatus === "loading" ? (vue.openBlock(), vue.createElementBlock("view", {
-          key: 1,
-          class: "section-loading"
-        }, [
-          vue.createElementVNode("text", { class: "loading-text" }, "登录中…")
-        ])) : $data.loginStatus === "setup" ? (vue.openBlock(), vue.createElementBlock("view", {
-          key: 2,
-          class: "section-setup"
-        }, [
-          vue.createElementVNode("view", { class: "setup-title" }, "完善资料"),
-          vue.createElementVNode("view", { class: "setup-subtitle" }, "设置头像和昵称以完成登录"),
-          vue.createElementVNode("view", {
-            class: "avatar-picker",
-            onClick: _cache[1] || (_cache[1] = (...args) => $options.onPickAvatar && $options.onPickAvatar(...args))
-          }, [
-            vue.createElementVNode("image", {
-              class: "avatar-img",
-              src: $data.tempAvatarUrl || $data.defaultAvatar,
+              class: "user-avatar",
+              src: $options.displayAvatar,
               mode: "aspectFill"
-            }, null, 8, ["src"]),
-            vue.createElementVNode("view", { class: "avatar-edit-badge" }, [
-              vue.createElementVNode("image", {
-                class: "icon-edit",
-                src: _imports_2,
-                mode: "aspectFit"
-              })
-            ])
+            }, null, 8, ["src"])
           ]),
-          vue.createElementVNode("view", { class: "nickname-cell" }, [
-            vue.createElementVNode("view", { class: "nickname-label" }, "昵称"),
-            vue.withDirectives(vue.createElementVNode(
-              "input",
-              {
-                "onUpdate:modelValue": _cache[2] || (_cache[2] = ($event) => $data.nickName = $event),
-                class: "nickname-input",
-                placeholder: "请输入昵称",
-                "placeholder-class": "nickname-placeholder",
-                maxlength: "20"
-              },
-              null,
-              512
-              /* NEED_PATCH */
-            ), [
-              [vue.vModelText, $data.nickName]
-            ])
-          ]),
-          vue.createElementVNode("button", {
-            class: "save-btn",
-            "hover-class": "save-btn--hover",
-            loading: $data.setupLoading,
-            disabled: $data.setupLoading,
-            onClick: _cache[3] || (_cache[3] = (...args) => $options.onSaveProfile && $options.onSaveProfile(...args))
-          }, " 完成 ", 8, ["loading", "disabled"])
-        ])) : $data.loginStatus === "logged" ? (vue.openBlock(), vue.createElementBlock("view", {
-          key: 3,
-          class: "section-logged"
-        }, [
-          vue.createElementVNode("view", { class: "user-card-wrap" }, [
-            vue.createElementVNode("view", {
-              class: "user-avatar-wrap",
-              "hover-class": "user-avatar-wrap--hover",
-              onClick: _cache[4] || (_cache[4] = (...args) => $options.onOpenEditProfile && $options.onOpenEditProfile(...args))
-            }, [
-              vue.createElementVNode("image", {
-                class: "user-avatar",
-                src: $data.avatarUrl || $data.defaultAvatar,
-                mode: "aspectFill"
-              }, null, 8, ["src"])
-            ]),
-            vue.createElementVNode("view", { class: "user-card-main" }, [
-              vue.createElementVNode(
-                "view",
-                { class: "user-name" },
-                vue.toDisplayString($data.nickName || "微信用户"),
-                1
-                /* TEXT */
-              ),
-              vue.createElementVNode("view", { class: "user-logged-row" }, [
-                vue.createElementVNode("text", { class: "user-label" }, "已登录"),
-                vue.createElementVNode("view", {
-                  class: "logout-row",
-                  "hover-class": "logout-row--active",
-                  onClick: _cache[5] || (_cache[5] = vue.withModifiers((...args) => $options.onLogoutTap && $options.onLogoutTap(...args), ["stop"]))
-                }, [
-                  vue.createElementVNode("text", { class: "logout-row__text" }, "退出登录")
-                ])
-              ])
-            ])
-          ])
-        ])) : vue.createCommentVNode("v-if", true)
+          vue.createElementVNode(
+            "text",
+            { class: "user-name" },
+            vue.toDisplayString($data.nickName || "未设置昵称"),
+            1
+            /* TEXT */
+          ),
+          vue.createElementVNode("text", { class: "user-edit-tip" }, "轻触编辑资料")
+        ])
       ]),
       vue.createElementVNode("view", { class: "menu-section" }, [
         vue.createElementVNode("view", { class: "menu-group" }, [
           vue.createElementVNode("view", {
             class: "menu-cell",
-            onClick: _cache[6] || (_cache[6] = (...args) => $options.onFavoriteTap && $options.onFavoriteTap(...args))
+            onClick: _cache[1] || (_cache[1] = (...args) => $options.onFavoriteTap && $options.onFavoriteTap(...args))
           }, [
             vue.createElementVNode("image", {
               class: "menu-icon menu-icon--star",
               src: _imports_0$1,
               mode: "aspectFit"
             }),
-            vue.createElementVNode(
-              "text",
-              {
-                class: vue.normalizeClass(["menu-title", $data.loginStatus === "logged" ? "menu-title--strong" : "menu-title--mid"])
-              },
-              " 我的收藏 ",
-              2
-              /* CLASS */
-            ),
+            vue.createElementVNode("text", { class: "menu-title menu-title--strong" }, " 我的收藏 "),
             vue.createElementVNode("view", { class: "menu-cell__tail" }, [
               vue.createElementVNode(
                 "text",
                 { class: "menu-note" },
-                vue.toDisplayString($data.loginStatus === "logged" ? $options.favoriteCountText : "登录后查看"),
+                vue.toDisplayString($options.favoriteCountText),
                 1
                 /* TEXT */
               ),
@@ -2424,11 +2207,11 @@ This will fail in production.`);
           ]),
           vue.createElementVNode("view", {
             class: "menu-cell",
-            onClick: _cache[7] || (_cache[7] = (...args) => $options.onAboutTap && $options.onAboutTap(...args))
+            onClick: _cache[2] || (_cache[2] = (...args) => $options.onAboutTap && $options.onAboutTap(...args))
           }, [
             vue.createElementVNode("image", {
               class: "menu-icon",
-              src: _imports_4,
+              src: _imports_1$1,
               mode: "aspectFit"
             }),
             vue.createElementVNode("text", { class: "menu-title menu-title--strong" }, "说明"),
@@ -2438,22 +2221,14 @@ This will fail in production.`);
           ]),
           vue.createElementVNode("view", {
             class: "menu-cell menu-cell--last",
-            onClick: _cache[8] || (_cache[8] = (...args) => $options.onFeedbackTap && $options.onFeedbackTap(...args))
+            onClick: _cache[3] || (_cache[3] = (...args) => $options.onFeedbackTap && $options.onFeedbackTap(...args))
           }, [
             vue.createElementVNode("image", {
               class: "menu-icon menu-icon--feedback",
               src: _imports_2,
               mode: "aspectFit"
             }),
-            vue.createElementVNode(
-              "text",
-              {
-                class: vue.normalizeClass(["menu-title", $data.loginStatus === "logged" ? "menu-title--strong" : "menu-title--light"])
-              },
-              " 反馈 ",
-              2
-              /* CLASS */
-            ),
+            vue.createElementVNode("text", { class: "menu-title menu-title--strong" }, " 反馈 "),
             vue.createElementVNode("view", { class: "menu-cell__tail" }, [
               vue.createElementVNode("text", { class: "menu-arrow" }, "›")
             ])
@@ -2466,22 +2241,22 @@ This will fail in production.`);
       $data.showEditProfilePopup ? (vue.openBlock(), vue.createElementBlock("view", {
         key: 0,
         class: "popup-mask",
-        onClick: _cache[14] || (_cache[14] = vue.withModifiers((...args) => $options.onCancelEditProfile && $options.onCancelEditProfile(...args), ["self"]))
+        onClick: _cache[9] || (_cache[9] = vue.withModifiers((...args) => $options.onCancelEditProfile && $options.onCancelEditProfile(...args), ["self"]))
       }, [
         vue.createElementVNode("view", {
           class: "edit-profile-popup",
-          onClick: _cache[13] || (_cache[13] = vue.withModifiers(() => {
+          onClick: _cache[8] || (_cache[8] = vue.withModifiers(() => {
           }, ["stop"]))
         }, [
           vue.createElementVNode("view", { class: "edit-profile-popup__title" }, "编辑资料"),
           vue.createElementVNode("view", { class: "edit-profile-popup__hint" }, "头像请使用相册选择"),
           vue.createElementVNode("view", {
             class: "edit-profile-avatar-outer",
-            onClick: _cache[9] || (_cache[9] = (...args) => $options.onEditPickAvatar && $options.onEditPickAvatar(...args))
+            onClick: _cache[4] || (_cache[4] = (...args) => $options.onEditPickAvatar && $options.onEditPickAvatar(...args))
           }, [
             vue.createElementVNode("image", {
               class: "edit-profile-avatar-img",
-              src: $data.editTempAvatarUrl || $data.avatarUrl,
+              src: $options.editDialogAvatar,
               mode: "aspectFill"
             }, null, 8, ["src"]),
             vue.createElementVNode("view", { class: "edit-profile-avatar-label" }, "点击更换头像")
@@ -2491,7 +2266,7 @@ This will fail in production.`);
             vue.withDirectives(vue.createElementVNode(
               "input",
               {
-                "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => $data.editNickName = $event),
+                "onUpdate:modelValue": _cache[5] || (_cache[5] = ($event) => $data.editNickName = $event),
                 class: "edit-profile-input",
                 placeholder: "请输入昵称",
                 maxlength: "20"
@@ -2506,12 +2281,12 @@ This will fail in production.`);
           vue.createElementVNode("view", { class: "edit-profile-popup__actions" }, [
             vue.createElementVNode("button", {
               class: "edit-btn edit-btn--light",
-              onClick: _cache[11] || (_cache[11] = (...args) => $options.onCancelEditProfile && $options.onCancelEditProfile(...args))
+              onClick: _cache[6] || (_cache[6] = (...args) => $options.onCancelEditProfile && $options.onCancelEditProfile(...args))
             }, "取消"),
             vue.createElementVNode("button", {
               class: "edit-btn edit-btn--primary",
               loading: $data.editProfileLoading,
-              onClick: _cache[12] || (_cache[12] = (...args) => $options.onSaveEditProfile && $options.onSaveEditProfile(...args))
+              onClick: _cache[7] || (_cache[7] = (...args) => $options.onSaveEditProfile && $options.onSaveEditProfile(...args))
             }, " 保存 ", 8, ["loading"])
           ])
         ])
@@ -2519,18 +2294,18 @@ This will fail in production.`);
       $data.showFeedbackPopup ? (vue.openBlock(), vue.createElementBlock("view", {
         key: 1,
         class: "popup-mask",
-        onClick: _cache[19] || (_cache[19] = vue.withModifiers((...args) => $options.onFeedbackCancel && $options.onFeedbackCancel(...args), ["self"]))
+        onClick: _cache[14] || (_cache[14] = vue.withModifiers((...args) => $options.onFeedbackCancel && $options.onFeedbackCancel(...args), ["self"]))
       }, [
         vue.createElementVNode("view", {
           class: "feedback-popup",
-          onClick: _cache[18] || (_cache[18] = vue.withModifiers(() => {
+          onClick: _cache[13] || (_cache[13] = vue.withModifiers(() => {
           }, ["stop"]))
         }, [
           vue.createElementVNode("view", { class: "feedback-popup__title" }, "意见反馈"),
           vue.withDirectives(vue.createElementVNode(
             "textarea",
             {
-              "onUpdate:modelValue": _cache[15] || (_cache[15] = ($event) => $data.feedbackText = $event),
+              "onUpdate:modelValue": _cache[10] || (_cache[10] = ($event) => $data.feedbackText = $event),
               class: "feedback-popup__textarea",
               maxlength: "100",
               placeholder: "请输入您的建议或问题（最多100字）",
@@ -2552,12 +2327,12 @@ This will fail in production.`);
           vue.createElementVNode("view", { class: "feedback-popup__actions" }, [
             vue.createElementVNode("button", {
               class: "edit-btn edit-btn--light",
-              onClick: _cache[16] || (_cache[16] = (...args) => $options.onFeedbackCancel && $options.onFeedbackCancel(...args))
+              onClick: _cache[11] || (_cache[11] = (...args) => $options.onFeedbackCancel && $options.onFeedbackCancel(...args))
             }, "取消"),
             vue.createElementVNode("button", {
               class: "edit-btn edit-btn--primary",
               loading: $data.feedbackSubmitting,
-              onClick: _cache[17] || (_cache[17] = (...args) => $options.onFeedbackSubmit && $options.onFeedbackSubmit(...args))
+              onClick: _cache[12] || (_cache[12] = (...args) => $options.onFeedbackSubmit && $options.onFeedbackSubmit(...args))
             }, " 提交 ", 8, ["loading"])
           ])
         ])
@@ -2898,14 +2673,6 @@ This will fail in production.`);
     ]);
   }
   const PagesChapterChapter = /* @__PURE__ */ _export_sfc(_sfc_main$3, [["render", _sfc_render$3], ["__scopeId", "data-v-93e31b51"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/pages/chapter/chapter.vue"]]);
-  function toggleFavorite({ kpId }) {
-    return requestApi({
-      pathname: "/favorites/toggle",
-      method: "POST",
-      data: { kpId },
-      requiresAuth: true
-    });
-  }
   const _imports_0 = "/static/icons/chevron-left.png";
   const _imports_1 = "/static/icons/chevron-right.png";
   const pendingHintText = "知识点还未更新，请先复习前面的内容哦！";
@@ -2931,8 +2698,7 @@ This will fail in production.`);
         hasPrev: false,
         hasNext: false,
         knowledgeList: [],
-        pendingHintText,
-        showLoginDialog: false
+        pendingHintText
       };
     },
     async onLoad(options) {
@@ -2947,7 +2713,7 @@ This will fail in production.`);
       try {
         await this.loadByKpId(kpId, kpIndexHint);
       } catch (e) {
-        formatAppLog("error", "at pages/detail/detail.vue:133", "[detail] onLoad", e);
+        formatAppLog("error", "at pages/detail/detail.vue:121", "[detail] onLoad", e);
         this.errorMessage = e && e.message || "加载失败";
       } finally {
         uni.hideLoading();
@@ -2980,11 +2746,8 @@ This will fail in production.`);
           this.contentHtml = result.contentHtml || "";
           this.contentBlocks = Array.isArray(result.contentBlocks) ? result.contentBlocks : [];
           this.contentImageUrls = Array.isArray(result.contentImageUrls) ? result.contentImageUrls : [];
-          this.isFavorited = Boolean(result.isFavorited);
           const appStore = useAppStore();
-          if (appStore.isLoggedIn && appStore.favorites.length) {
-            this.isFavorited = appStore.isFavorited(this.kpId);
-          }
+          this.isFavorited = appStore.isFavorited(this.kpId);
           this.hasPrev = Boolean(result.hasPrev);
           this.hasNext = Boolean(result.hasNext);
           this.knowledgeList = Array.isArray(result.knowledgeList) ? result.knowledgeList : [];
@@ -2994,29 +2757,11 @@ This will fail in production.`);
           this.loading = false;
         }
       },
-      async onToggleFavorite() {
+      onToggleFavorite() {
         const appStore = useAppStore();
-        if (!appStore.isLoggedIn) {
-          this.showLoginDialog = true;
-          return;
-        }
-        try {
-          const res = await toggleFavorite({ kpId: this.kpId });
-          this.isFavorited = Boolean(res.isFavorited);
-          if (res && Array.isArray(res.favorites)) {
-            appStore.setFavorites(res.favorites);
-          }
-          uni.showToast({ title: this.isFavorited ? "已收藏" : "已取消收藏", icon: "none" });
-        } catch (e) {
-          uni.showToast({ title: "请先登录", icon: "none" });
-        }
-      },
-      onGoLogin() {
-        this.showLoginDialog = false;
-        uni.switchTab({ url: "/pages/profile/profile" });
-      },
-      onCancelLogin() {
-        this.showLoginDialog = false;
+        const { isFavorited } = appStore.toggleFavoriteKp(this.kpId);
+        this.isFavorited = isFavorited;
+        uni.showToast({ title: this.isFavorited ? "已收藏" : "已取消收藏", icon: "none" });
       },
       async onPrev() {
         if (!this.hasPrev)
@@ -3045,7 +2790,7 @@ This will fail in production.`);
         try {
           await this.loadByKpId(next.kp_id, newIndex);
           const appStore = useAppStore();
-          this.isFavorited = appStore.isLoggedIn ? appStore.isFavorited(next.kp_id) : this.isFavorited;
+          this.isFavorited = appStore.isFavorited(next.kp_id);
         } catch (e) {
           uni.showToast({ title: "加载失败", icon: "none" });
         } finally {
@@ -3232,27 +2977,7 @@ This will fail in production.`);
             /* CLASS */
           )
         ])
-      ])),
-      $data.showLoginDialog ? (vue.openBlock(), vue.createElementBlock("view", {
-        key: 3,
-        class: "login-mask",
-        onClick: _cache[5] || (_cache[5] = vue.withModifiers((...args) => $options.onCancelLogin && $options.onCancelLogin(...args), ["self"]))
-      }, [
-        vue.createElementVNode("view", { class: "login-dialog" }, [
-          vue.createElementVNode("view", { class: "login-dialog__title" }, "提示"),
-          vue.createElementVNode("view", { class: "login-dialog__content" }, "请先登录后再收藏知识点"),
-          vue.createElementVNode("view", { class: "login-dialog__actions" }, [
-            vue.createElementVNode("button", {
-              class: "login-dialog__btn login-dialog__btn--cancel",
-              onClick: _cache[3] || (_cache[3] = (...args) => $options.onCancelLogin && $options.onCancelLogin(...args))
-            }, "取消"),
-            vue.createElementVNode("button", {
-              class: "login-dialog__btn login-dialog__btn--ok",
-              onClick: _cache[4] || (_cache[4] = (...args) => $options.onGoLogin && $options.onGoLogin(...args))
-            }, "去登录")
-          ])
-        ])
-      ])) : vue.createCommentVNode("v-if", true)
+      ]))
     ]);
   }
   const PagesDetailDetail = /* @__PURE__ */ _export_sfc(_sfc_main$2, [["render", _sfc_render$2], ["__scopeId", "data-v-eca06f3c"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/pages/detail/detail.vue"]]);
@@ -3264,6 +2989,7 @@ This will fail in production.`);
       };
     },
     onShow() {
+      useAppStore().hydrateFromStorage();
       this.loadFavorites();
     },
     methods: {
@@ -3304,7 +3030,7 @@ This will fail in production.`);
             };
           });
         } catch (err) {
-          formatAppLog("error", "at pages/favorites/favorites.vue:97", "[favorites] load", err);
+          formatAppLog("error", "at pages/favorites/favorites.vue:98", "[favorites] load", err);
           uni.showToast({ title: "收藏列表加载失败", icon: "none" });
           this.favoriteItems = [];
         }

@@ -2,7 +2,7 @@ const cloud = require('wx-server-sdk');
 cloud.init({ env: cloud.DYNAMIC_CURRENT_ENV });
 const { ApiError, ERROR_CODES } = require('./common/errors');
 const { createSuccessResponse, createErrorResponse } = require('./common/response');
-const { handleMiniProgramLogin, handleDevelopmentLogin } = require('./routes/auth');
+const { handleWeChatAppLogin, handleDevelopmentLogin } = require('./routes/auth');
 const { handleGetCurrentUser, handleUpdateProfile } = require('./routes/user');
 const {
   handleGetSubjects,
@@ -143,8 +143,8 @@ async function routeRequest(requestContext) {
     return { now: Date.now(), status: 'ok' };
   }
 
-  if (requestContext.path === '/auth/wx-context-login') {
-    return handleMiniProgramLogin(requestContext);
+  if (requestContext.path === '/auth/wechat-app-login') {
+    return handleWeChatAppLogin(requestContext);
   }
 
   if (requestContext.path === '/auth/dev-login') {

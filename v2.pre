@@ -61,7 +61,7 @@
 小程序登录依赖微信上下文，App 登录改为开放平台流程：
 
 1. App 端拿到微信登录 `code`。
-2. 调用 `POST /auth/wechat-login`。
+2. 调用 `POST /auth/wechat-app-login`（移动应用 OAuth）。
 3. 云函数向微信开放接口换取用户标识（`openid/unionid` 取可用值）。
 4. 后端签发业务 token（JWT 或自定义 session token）。
 5. App 后续请求通过 `Authorization: Bearer <token>` 访问。

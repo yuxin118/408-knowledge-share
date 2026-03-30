@@ -1,16 +1,11 @@
 import { defineStore } from 'pinia';
-import { setAccessToken, clearAccessToken, getAccessToken } from '@/utils/storage';
 
-const STORAGE_IS_LOGGED_IN = 'isLoggedIn';
 const STORAGE_USER_INFO = 'userInfo';
-const STORAGE_OPEN_ID = 'openId';
 const STORAGE_FAVORITES = 'favorites';
 
 export const useAppStore = defineStore('app', {
   state: () => ({
-    isLoggedIn: false,
     userInfo: null,
-    openId: '',
     favorites: [],
   }),
   getters: {
@@ -19,47 +14,43 @@ export const useAppStore = defineStore('app', {
   actions: {
     hydrateFromStorage() {
       try {
-        const token = getAccessToken();
         const userInfo = uni.getStorageSync(STORAGE_USER_INFO);
-        const openId = uni.getStorageSync(STORAGE_OPEN_ID) || '';
         const favorites = uni.getStorageSync(STORAGE_FAVORITES);
-        this.isLoggedIn = Boolean(token);
         this.userInfo = userInfo && typeof userInfo === 'object' ? userInfo : null;
-        this.openId = openId;
         this.favorites = Array.isArray(favorites) ? favorites : [];
       } catch {
-        this.isLoggedIn = false;
         this.userInfo = null;
-        this.openId = '';
         this.favorites = [];
       }
     },
-    completeLogin(userInfo, favoritesFromServer, accessToken, openId) {
-      if (accessToken) {
-        setAccessToken(accessToken);
-      }
-      this.isLoggedIn = true;
-      this.userInfo = {
-        nickName: userInfo.nickName || '',
-        avatarUrl: userInfo.avatarUrl || '',
+    /** 本地昵称、头像（头像可为本地 savedFilePath 或网络 URL） */
+    saveLocalProfile({ nickName, avatarUrl }) {
+      const next = {
+        nickName: nickName || '',
+        avatarUrl: avatarUrl || '',
       };
-      this.openId = openId || '';
-      const incoming = Array.isArray(favoritesFromServer) ? favoritesFromServer : [];
-      const merged = [...new Set([...incoming, ...this.favorites])];
-      this.favorites = merged;
-      uni.setStorageSync(STORAGE_IS_LOGGED_IN, true);
-      uni.setStorageSync(STORAGE_USER_INFO, this.userInfo);
-      uni.setStorageSync(STORAGE_OPEN_ID, this.openId);
-      uni.setStorageSync(STORAGE_FAVORITES, merged);
+      this.userInfo = next;
+      uni.setStorageSync(STORAGE_USER_INFO, next);
     },
-    clearLoginSession() {
-      clearAccessToken();
-      this.isLoggedIn = false;
-      this.userInfo = null;
-      this.openId = '';
-      uni.removeStorageSync(STORAGE_IS_LOGGED_IN);
-      uni.removeStorageSync(STORAGE_USER_INFO);
-      uni.removeStorageSync(STORAGE_OPEN_ID);
+    /** 切换收藏并写入 uni.setStorage */
+    toggleFavoriteKp(kpId) {
+      const id = String(kpId || '').trim();
+      if (!id) {
+        return { isFavorited: false, favorites: this.favorites };
+      }
+      const set = new Set(Array.isArray(this.favorites) ? [...this.favorites] : []);
+      let isFavorited;
+      if (set.has(id)) {
+        set.delete(id);
+        isFavorited = false;
+      } else {
+        set.add(id);
+        isFavorited = true;
+      }
+      const next = [...set];
+      this.favorites = next;
+      uni.setStorageSync(STORAGE_FAVORITES, next);
+      return { isFavorited, favorites: next };
     },
     setFavorites(list) {
       const next = Array.isArray(list) ? [...list] : [];

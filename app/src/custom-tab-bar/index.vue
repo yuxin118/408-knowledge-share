@@ -2,27 +2,32 @@
   <view class="tabbar-wrap">
     <view class="tabbar">
       <view class="tab-item" hover-class="tab-item--hover" @click="switchTab(0)">
-        <image class="tab-icon" :src="homeIconSrc" mode="aspectFit" />
-        <text class="tab-text" :class="{ 'tab-text--active': selected === 0 }">Ê×Ò³¡µ</text>
+        <image
+          class="tab-icon"
+          :class="{ 'tab-icon--active': selected === 0 }"
+          src="/static/icons/home.png"
+          mode="aspectFit"
+        />
+        <text class="tab-text" :class="{ 'tab-text--active': selected === 0 }">é¦–é¡µ</text>
       </view>
       <view class="tab-item" hover-class="tab-item--hover" @click="switchTab(1)">
-        <image class="tab-icon" :src="userIconSrc" mode="aspectFit" />
-        <text class="tab-text" :class="{ 'tab-text--active': selected === 1 }">ÎÒµÄ</text>
+        <image
+          class="tab-icon"
+          :class="{ 'tab-icon--active': selected === 1 }"
+          src="/static/icons/user.png"
+          mode="aspectFit"
+        />
+        <text class="tab-text" :class="{ 'tab-text--active': selected === 1 }">æˆ‘çš„</text>
       </view>
     </view>
   </view>
 </template>
 
 <script>
-import homeIcon from '@/static/icons/home.png';
-import userIcon from '@/static/icons/user.png';
-
 export default {
   data() {
     return {
       selected: 0,
-      homeIconSrc: homeIcon,
-      userIconSrc: userIcon,
     };
   },
   mounted() {
@@ -78,6 +83,11 @@ export default {
   width: 48rpx;
   height: 48rpx;
   flex-shrink: 0;
+  opacity: 0.55;
+}
+
+.tab-icon--active {
+  opacity: 1;
 }
 
 .tab-text {

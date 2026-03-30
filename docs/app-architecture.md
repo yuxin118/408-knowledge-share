@@ -27,7 +27,7 @@
 - 新增 `cloudfunctions/api-gateway` 作为 v2 API 入口。
 - 已实现基础路由：
   - `GET /health`
-  - `POST /auth/wx-context-login`
+  - `POST /auth/wechat-app-login`（App 微信移动应用 OAuth：`code` 或 `accessToken`+`openId`）
   - `POST /auth/dev-login`
   - `GET /user/me`
   - `POST /user/update-profile`

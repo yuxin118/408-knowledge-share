@@ -71,22 +71,11 @@
       </view>
     </view>
 
-    <view v-if="showLoginDialog" class="login-mask" @click.self="onCancelLogin">
-      <view class="login-dialog">
-        <view class="login-dialog__title">提示</view>
-        <view class="login-dialog__content">请先登录后再收藏知识点</view>
-        <view class="login-dialog__actions">
-          <button class="login-dialog__btn login-dialog__btn--cancel" @click="onCancelLogin">取消</button>
-          <button class="login-dialog__btn login-dialog__btn--ok" @click="onGoLogin">去登录</button>
-        </view>
-      </view>
-    </view>
   </view>
 </template>
 
 <script>
 import { fetchPointDetail } from '@/api/knowledge';
-import { toggleFavorite } from '@/api/favorites';
 import { useAppStore } from '@/stores/app';
 import NavBar from '@/components/nav-bar/nav-bar.vue';
 
@@ -115,7 +104,6 @@ export default {
       hasNext: false,
       knowledgeList: [],
       pendingHintText,
-      showLoginDialog: false,
     };
   },
   async onLoad(options) {
@@ -165,11 +153,8 @@ export default {
         this.contentBlocks = Array.isArray(result.contentBlocks) ? result.contentBlocks : [];
         this.contentImageUrls = Array.isArray(result.contentImageUrls) ? result.contentImageUrls : [];
 
-        this.isFavorited = Boolean(result.isFavorited);
         const appStore = useAppStore();
-        if (appStore.isLoggedIn && appStore.favorites.length) {
-          this.isFavorited = appStore.isFavorited(this.kpId);
-        }
+        this.isFavorited = appStore.isFavorited(this.kpId);
 
         this.hasPrev = Boolean(result.hasPrev);
         this.hasNext = Boolean(result.hasNext);
@@ -180,29 +165,11 @@ export default {
         this.loading = false;
       }
     },
-    async onToggleFavorite() {
+    onToggleFavorite() {
       const appStore = useAppStore();
-      if (!appStore.isLoggedIn) {
-        this.showLoginDialog = true;
-        return;
-      }
-      try {
-        const res = await toggleFavorite({ kpId: this.kpId });
-        this.isFavorited = Boolean(res.isFavorited);
-        if (res && Array.isArray(res.favorites)) {
-          appStore.setFavorites(res.favorites);
-        }
-        uni.showToast({ title: this.isFavorited ? '已收藏' : '已取消收藏', icon: 'none' });
-      } catch (e) {
-        uni.showToast({ title: '请先登录', icon: 'none' });
-      }
-    },
-    onGoLogin() {
-      this.showLoginDialog = false;
-      uni.switchTab({ url: '/pages/profile/profile' });
-    },
-    onCancelLogin() {
-      this.showLoginDialog = false;
+      const { isFavorited } = appStore.toggleFavoriteKp(this.kpId);
+      this.isFavorited = isFavorited;
+      uni.showToast({ title: this.isFavorited ? '已收藏' : '已取消收藏', icon: 'none' });
     },
     async onPrev() {
       if (!this.hasPrev) return;
@@ -226,7 +193,7 @@ export default {
       try {
         await this.loadByKpId(next.kp_id, newIndex);
         const appStore = useAppStore();
-        this.isFavorited = appStore.isLoggedIn ? appStore.isFavorited(next.kp_id) : this.isFavorited;
+        this.isFavorited = appStore.isFavorited(next.kp_id);
       } catch (e) {
         uni.showToast({ title: '加载失败', icon: 'none' });
       } finally {
@@ -480,68 +447,5 @@ export default {
 
 .nav-btn--disabled .nav-btn__img {
   opacity: 0.35;
-}
-
-.login-mask {
-  position: fixed;
-  left: 0;
-  right: 0;
-  top: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.45);
-  z-index: 1000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48rpx;
-  box-sizing: border-box;
-}
-
-.login-dialog {
-  width: 100%;
-  max-width: 600rpx;
-  background: #fff;
-  border-radius: 24rpx;
-  padding: 40rpx 32rpx 32rpx;
-  box-sizing: border-box;
-}
-
-.login-dialog__title {
-  font-size: 34rpx;
-  font-weight: 600;
-  color: #1d1d1d;
-  text-align: center;
-  margin-bottom: 16rpx;
-}
-
-.login-dialog__content {
-  font-size: 28rpx;
-  color: #666;
-  text-align: center;
-  margin-bottom: 40rpx;
-}
-
-.login-dialog__actions {
-  display: flex;
-  gap: 24rpx;
-  justify-content: flex-end;
-}
-
-.login-dialog__btn {
-  flex: 1;
-  font-size: 28rpx;
-  border-radius: 12rpx;
-  padding: 20rpx;
-  border: none;
-}
-
-.login-dialog__btn--cancel {
-  background: #f5f5f5;
-  color: #666;
-}
-
-.login-dialog__btn--ok {
-  background: #0052d9;
-  color: #fff;
 }
 </style>

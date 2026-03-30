@@ -3,70 +3,12 @@
     <nav-bar title="我的" :show-back="false" />
 
     <view class="profile-top">
-      <view v-if="loginStatus === 'unlogged'" class="section-unlogged">
-        <view class="avatar-placeholder">
-          <image class="icon-user" src="/static/icons/user.png" mode="aspectFit" />
+      <view class="section-user" hover-class="section-user--hover" @click="onOpenEditProfile">
+        <view class="user-avatar-ring">
+          <image class="user-avatar" :src="displayAvatar" mode="aspectFill" />
         </view>
-        <view class="login-hint">登录后可收藏知识点</view>
-        <button class="wechat-btn" hover-class="wechat-btn--hover" @click="onWechatLogin">
-          <image class="icon-wechat" src="/static/icons/logo-wechat-stroke-filled.png" mode="aspectFit" />
-          <text class="wechat-btn__text">微信一键登录</text>
-        </button>
-      </view>
-
-      <view v-else-if="loginStatus === 'loading'" class="section-loading">
-        <text class="loading-text">登录中…</text>
-      </view>
-
-      <view v-else-if="loginStatus === 'setup'" class="section-setup">
-      <view class="setup-title">完善资料</view>
-      <view class="setup-subtitle">设置头像和昵称以完成登录</view>
-      <view class="avatar-picker" @click="onPickAvatar">
-        <image
-          class="avatar-img"
-          :src="tempAvatarUrl || defaultAvatar"
-          mode="aspectFill"
-        />
-        <view class="avatar-edit-badge">
-          <image class="icon-edit" src="/static/icons/edit.png" mode="aspectFit" />
-        </view>
-      </view>
-      <view class="nickname-cell">
-        <view class="nickname-label">昵称</view>
-        <input
-          v-model="nickName"
-          class="nickname-input"
-          placeholder="请输入昵称"
-          placeholder-class="nickname-placeholder"
-          maxlength="20"
-        />
-      </view>
-      <button
-        class="save-btn"
-        hover-class="save-btn--hover"
-        :loading="setupLoading"
-        :disabled="setupLoading"
-        @click="onSaveProfile"
-      >
-        完成
-      </button>
-      </view>
-
-      <view v-else-if="loginStatus === 'logged'" class="section-logged">
-      <view class="user-card-wrap">
-        <view class="user-avatar-wrap" hover-class="user-avatar-wrap--hover" @click="onOpenEditProfile">
-          <image class="user-avatar" :src="avatarUrl || defaultAvatar" mode="aspectFill" />
-        </view>
-        <view class="user-card-main">
-          <view class="user-name">{{ nickName || '微信用户' }}</view>
-          <view class="user-logged-row">
-            <text class="user-label">已登录</text>
-            <view class="logout-row" hover-class="logout-row--active" @click.stop="onLogoutTap">
-              <text class="logout-row__text">退出登录</text>
-            </view>
-          </view>
-        </view>
-      </view>
+        <text class="user-name">{{ nickName || '未设置昵称' }}</text>
+        <text class="user-edit-tip">轻触编辑资料</text>
       </view>
     </view>
 
@@ -74,14 +16,11 @@
       <view class="menu-group">
         <view class="menu-cell" @click="onFavoriteTap">
           <image class="menu-icon menu-icon--star" src="/static/icons/star_filled.png" mode="aspectFit" />
-          <text
-            class="menu-title"
-            :class="loginStatus === 'logged' ? 'menu-title--strong' : 'menu-title--mid'"
-          >
+          <text class="menu-title menu-title--strong">
             我的收藏
           </text>
           <view class="menu-cell__tail">
-            <text class="menu-note">{{ loginStatus === 'logged' ? favoriteCountText : '登录后查看' }}</text>
+            <text class="menu-note">{{ favoriteCountText }}</text>
             <text class="menu-arrow">›</text>
           </view>
         </view>
@@ -94,10 +33,7 @@
         </view>
         <view class="menu-cell menu-cell--last" @click="onFeedbackTap">
           <image class="menu-icon menu-icon--feedback" src="/static/icons/edit.png" mode="aspectFit" />
-          <text
-            class="menu-title"
-            :class="loginStatus === 'logged' ? 'menu-title--strong' : 'menu-title--light'"
-          >
+          <text class="menu-title menu-title--strong">
             反馈
           </text>
           <view class="menu-cell__tail">
@@ -118,7 +54,7 @@
         <view class="edit-profile-avatar-outer" @click="onEditPickAvatar">
           <image
             class="edit-profile-avatar-img"
-            :src="editTempAvatarUrl || avatarUrl"
+            :src="editDialogAvatar"
             mode="aspectFill"
           />
           <view class="edit-profile-avatar-label">点击更换头像</view>
@@ -172,37 +108,21 @@
 </template>
 
 <script>
-import { developmentLogin } from '@/api/auth';
-import { updateUserProfile } from '@/api/user';
-import { submitUserFeedback } from '@/api/feedback';
 import { useAppStore } from '@/stores/app';
 import NavBar from '@/components/nav-bar/nav-bar.vue';
-
-const DEFAULT_AVATAR =
-  'https://mmbiz.qpic.cn/mmbiz/icTdbqWNOwNRna42FI242Lcia07jQodd2FJGIYQfG0LAJGFxM4FbnQP6yfMxBgJ0F3YRqJCJ1aPAK2dQagdusBZg/0';
+import defaultAvatarImg from '@/assets/icons/icon_day.png';
 
 const ABOUT_DIALOG_CONTENT =
-  '本小程序中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。\n\n如有疑问请联系wx：blingc_l';
-
-function getOrCreateStableOpenId() {
-  let oid = uni.getStorageSync('H5_OPEN_ID');
-  if (!oid) {
-    oid = `h5-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-    uni.setStorageSync('H5_OPEN_ID', oid);
-  }
-  return oid;
-}
+  '本应用中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。\n\n如有疑问请联系wx：blingc_l';
 
 export default {
   components: { NavBar },
   data() {
     return {
-      loginStatus: 'unlogged',
       nickName: '',
-      avatarUrl: DEFAULT_AVATAR,
-      tempAvatarUrl: '',
-      defaultAvatar: DEFAULT_AVATAR,
-      setupLoading: false,
+      /** 自定义头像本地路径；空字符串表示使用默认图（打包后的 icon_day） */
+      avatarUrl: '',
+      defaultAvatarUrl: defaultAvatarImg,
       showEditProfilePopup: false,
       editTempAvatarUrl: '',
       editNickName: '',
@@ -220,8 +140,15 @@ export default {
     feedbackCharCount() {
       return String(this.feedbackText || '').length;
     },
+    displayAvatar() {
+      return this.avatarUrl ? this.avatarUrl : this.defaultAvatarUrl;
+    },
+    editDialogAvatar() {
+      return this.editTempAvatarUrl || this.displayAvatar;
+    },
   },
   onShow() {
+    useAppStore().hydrateFromStorage();
     this.updateTabBar(1);
     this.syncFromStore();
   },
@@ -236,88 +163,21 @@ export default {
     },
     syncFromStore() {
       const appStore = useAppStore();
-      if (appStore.isLoggedIn && appStore.userInfo) {
+      if (appStore.userInfo) {
         const info = appStore.userInfo;
-        this.loginStatus = 'logged';
         this.nickName = info.nickName || '';
-        this.avatarUrl = info.avatarUrl || DEFAULT_AVATAR;
+        const raw = info.avatarUrl ? String(info.avatarUrl) : '';
+        if (!raw || raw === '/static/icons/icon_day.png') {
+          this.avatarUrl = '';
+        } else {
+          this.avatarUrl = raw;
+        }
       } else {
-        this.loginStatus = 'unlogged';
         this.nickName = '';
-        this.avatarUrl = DEFAULT_AVATAR;
+        this.avatarUrl = '';
       }
-    },
-    async onWechatLogin() {
-      this.loginStatus = 'loading';
-      try {
-        const openId = getOrCreateStableOpenId();
-        const data = await developmentLogin(openId);
-        if (!data || !data.accessToken) {
-          throw new Error('登录失败，请重试');
-        }
-        const ui = data.userInfo || {};
-        if (data.isNewUser || !ui.nickName) {
-          this.loginStatus = 'setup';
-          this.tempAvatarUrl = '';
-          this.nickName = '';
-          return;
-        }
-        this._completeLogin(
-          { nickName: ui.nickName, avatarUrl: ui.avatarUrl || DEFAULT_AVATAR },
-          ui.favorites || [],
-          data.accessToken,
-          ui.openId || openId
-        );
-      } catch (err) {
-        console.error('[profile] login', err);
-        this.loginStatus = 'unlogged';
-        uni.showToast({ title: (err && err.message) || '登录失败', icon: 'none' });
-      }
-    },
-    onPickAvatar() {
-      uni.chooseImage({
-        count: 1,
-        sizeType: ['compressed'],
-        sourceType: ['album', 'camera'],
-        success: (res) => {
-          const path = res.tempFilePaths && res.tempFilePaths[0];
-          if (path) this.tempAvatarUrl = path;
-        },
-      });
-    },
-    async onSaveProfile() {
-      const name = (this.nickName || '').trim();
-      if (!name) {
-        uni.showToast({ title: '请输入昵称', icon: 'none' });
-        return;
-      }
-      this.setupLoading = true;
-      try {
-        const avatarUrl = this.tempAvatarUrl || DEFAULT_AVATAR;
-        const data = await updateUserProfile({ nickName: name, avatarUrl });
-        const openId = getOrCreateStableOpenId();
-        this._completeLogin(
-          { nickName: (data && data.nickName) || name, avatarUrl: (data && data.avatarUrl) || avatarUrl },
-          (data && data.favorites) || [],
-          null,
-          (data && data.openId) || openId
-        );
-      } catch (err) {
-        uni.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
-      } finally {
-        this.setupLoading = false;
-      }
-    },
-    _completeLogin(userInfo, favoritesFromServer, accessToken, openIdFromAuth) {
-      const appStore = useAppStore();
-      appStore.completeLogin(userInfo, favoritesFromServer, accessToken, openIdFromAuth);
-      this.loginStatus = 'logged';
-      this.nickName = userInfo.nickName || '';
-      this.avatarUrl = userInfo.avatarUrl || DEFAULT_AVATAR;
-      uni.showToast({ title: '登录成功', icon: 'none' });
     },
     onOpenEditProfile() {
-      if (this.loginStatus !== 'logged') return;
       this.showEditProfilePopup = true;
       this.editTempAvatarUrl = '';
       this.editNickName = this.nickName || '';
@@ -345,18 +205,26 @@ export default {
         uni.showToast({ title: '请输入昵称', icon: 'none' });
         return;
       }
-      const finalAvatar = this.editTempAvatarUrl || this.avatarUrl || DEFAULT_AVATAR;
       this.editProfileLoading = true;
       uni.showLoading({ title: '保存中', mask: true });
       try {
-        await updateUserProfile({ nickName: nick, avatarUrl: finalAvatar });
+        let avatarPath = '';
+        if (this.editTempAvatarUrl) {
+          if (this.editTempAvatarUrl.indexOf('http') === 0) {
+            avatarPath = this.editTempAvatarUrl;
+          } else {
+            avatarPath = await this._saveAvatarToLocal(this.editTempAvatarUrl);
+          }
+        } else {
+          avatarPath = this.avatarUrl || '';
+        }
         const appStore = useAppStore();
-        appStore.userInfo = { nickName: nick, avatarUrl: finalAvatar };
-        uni.setStorageSync('userInfo', appStore.userInfo);
+        appStore.saveLocalProfile({ nickName: nick, avatarUrl: avatarPath });
         this.nickName = nick;
-        this.avatarUrl = finalAvatar;
+        this.avatarUrl = avatarPath;
         this.showEditProfilePopup = false;
-        uni.showToast({ title: '已更新资料', icon: 'none' });
+        this.editTempAvatarUrl = '';
+        uni.showToast({ title: '已保存到本机', icon: 'none' });
       } catch (err) {
         uni.showToast({ title: (err && err.message) || '保存失败', icon: 'none' });
       } finally {
@@ -364,26 +232,20 @@ export default {
         this.editProfileLoading = false;
       }
     },
-    onLogoutTap() {
-      uni.showModal({
-        title: '提示',
-        content: '确定退出登录吗？',
-        success: (res) => {
-          if (!res.confirm) return;
-          const appStore = useAppStore();
-          appStore.clearLoginSession();
-          this.loginStatus = 'unlogged';
-          this.nickName = '';
-          this.avatarUrl = DEFAULT_AVATAR;
-          uni.showToast({ title: '已退出登录', icon: 'none' });
-        },
+    _saveAvatarToLocal(tempFilePath) {
+      return new Promise((resolve) => {
+        if (!tempFilePath || tempFilePath.indexOf('http') === 0) {
+          resolve(tempFilePath || '');
+          return;
+        }
+        uni.saveFile({
+          tempFilePath,
+          success: (res) => resolve(res.savedFilePath || tempFilePath),
+          fail: () => resolve(tempFilePath),
+        });
       });
     },
     onFavoriteTap() {
-      if (this.loginStatus !== 'logged') {
-        uni.showToast({ title: '请先登录', icon: 'none' });
-        return;
-      }
       uni.navigateTo({ url: '/pages/favorites/favorites' });
     },
     onAboutTap() {
@@ -395,10 +257,6 @@ export default {
       });
     },
     onFeedbackTap() {
-      if (this.loginStatus !== 'logged') {
-        uni.showToast({ title: '请先登录', icon: 'none' });
-        return;
-      }
       this.showFeedbackPopup = true;
       this.feedbackText = '';
     },
@@ -407,23 +265,26 @@ export default {
       this.feedbackText = '';
       this.feedbackSubmitting = false;
     },
-    async onFeedbackSubmit() {
+    onFeedbackSubmit() {
       const text = (this.feedbackText || '').trim();
       if (!text) {
         uni.showToast({ title: '请输入反馈内容', icon: 'none' });
         return;
       }
       this.feedbackSubmitting = true;
-      uni.showLoading({ title: '提交中', mask: true });
       try {
-        await submitUserFeedback(text);
-        this.showFeedbackPopup = false;
-        this.feedbackText = '';
-        uni.showToast({ title: '感谢反馈', icon: 'none' });
-      } catch (err) {
-        uni.showToast({ title: (err && err.message) || '提交失败', icon: 'none' });
+        uni.setClipboardData({
+          data: text,
+          success: () => {
+            this.showFeedbackPopup = false;
+            this.feedbackText = '';
+            uni.showToast({ title: '已复制到剪贴板', icon: 'none' });
+          },
+          fail: () => {
+            uni.showToast({ title: '复制失败', icon: 'none' });
+          },
+        });
       } finally {
-        uni.hideLoading();
         this.feedbackSubmitting = false;
       }
     },
@@ -433,7 +294,7 @@ export default {
 
 <style scoped>
 .profile-page.page-container {
-  background-color: #f7f7f7;
+  background-color: #f2f3f5;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -441,269 +302,68 @@ export default {
 
 .profile-top {
   flex-shrink: 0;
-  background-color: #ffffff;
+  padding: 24rpx 32rpx 8rpx;
+  box-sizing: border-box;
 }
 
-.section-unlogged {
+.section-user {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 48rpx 48rpx 56rpx;
+  padding: 56rpx 40rpx 48rpx;
   box-sizing: border-box;
-}
-
-.avatar-placeholder {
-  width: 176rpx;
-  height: 176rpx;
-  border-radius: 50%;
-  background-color: #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-
-.icon-user {
-  width: 96rpx;
-  height: 96rpx;
-  opacity: 0.45;
-}
-
-.login-hint {
-  margin-top: 28rpx;
-  font-size: 24rpx;
-  color: #b2b2b2;
-  line-height: 1.5;
-}
-
-.wechat-btn {
-  margin-top: 40rpx;
-  width: 100%;
-  max-width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  padding: 0 32rpx;
-  box-sizing: border-box;
-  border-radius: 999rpx;
-  background-color: #58be6a !important;
-  color: #ffffff !important;
-  font-size: 30rpx;
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: none;
-}
-
-.wechat-btn::after {
-  border: none;
-}
-
-.wechat-btn--hover {
-  opacity: 0.92;
-}
-
-.icon-wechat {
-  width: 40rpx;
-  height: 40rpx;
-  margin-right: 12rpx;
-  flex-shrink: 0;
-}
-
-.wechat-btn__text {
-  color: #ffffff;
-  font-size: 30rpx;
-  font-weight: 600;
-}
-
-.section-loading {
-  padding: 80rpx 32rpx 96rpx;
-  text-align: center;
-}
-
-.loading-text {
-  font-size: 28rpx;
-  color: #8b8b8b;
-}
-
-.section-setup {
-  padding: 40rpx 40rpx 56rpx;
-  box-sizing: border-box;
-}
-
-.setup-title {
-  font-size: 36rpx;
-  font-weight: 600;
-  color: #1d1d1d;
-  text-align: center;
-}
-
-.setup-subtitle {
-  margin-top: 12rpx;
-  font-size: 26rpx;
-  color: #8b8b8b;
-  text-align: center;
-}
-
-.avatar-picker {
-  position: relative;
-  width: 176rpx;
-  height: 176rpx;
-  margin: 40rpx auto 0;
-  border-radius: 50%;
-  overflow: visible;
-}
-
-.avatar-img {
-  width: 176rpx;
-  height: 176rpx;
-  border-radius: 50%;
-  background-color: #f0f0f0;
-}
-
-.avatar-edit-badge {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 48rpx;
-  height: 48rpx;
-  border-radius: 50%;
   background-color: #ffffff;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.08);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 24rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.04);
 }
 
-.icon-edit {
-  width: 28rpx;
-  height: 28rpx;
+.section-user--hover {
+  opacity: 0.96;
 }
 
-.nickname-cell {
-  margin-top: 40rpx;
-  padding: 24rpx 28rpx;
-  background-color: #f7f7f7;
-  border-radius: 16rpx;
-  display: flex;
-  align-items: center;
-}
-
-.nickname-label {
-  font-size: 28rpx;
-  color: #666666;
-  width: 100rpx;
-  flex-shrink: 0;
-}
-
-.nickname-input {
-  flex: 1;
-  font-size: 28rpx;
-  color: #1d1d1d;
-  min-height: 44rpx;
-}
-
-.save-btn {
-  margin-top: 48rpx;
-  width: 100%;
-  height: 88rpx;
-  line-height: 88rpx;
-  border-radius: 999rpx;
-  background-color: #58be6a !important;
-  color: #ffffff !important;
-  font-size: 30rpx;
-  font-weight: 600;
-  border: none;
-}
-
-.save-btn::after {
-  border: none;
-}
-
-.save-btn--hover {
-  opacity: 0.92;
-}
-
-.section-logged {
-  padding: 40rpx 40rpx 48rpx;
-  box-sizing: border-box;
-}
-
-.user-card-wrap {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-}
-
-.user-avatar-wrap {
-  width: 120rpx;
-  height: 120rpx;
-  flex-shrink: 0;
+.user-avatar-ring {
+  width: 200rpx;
+  height: 200rpx;
   border-radius: 50%;
   overflow: hidden;
-  background-color: #f0f0f0;
-}
-
-.user-avatar-wrap--hover {
-  opacity: 0.88;
+  background-color: #f0f2f5;
+  flex-shrink: 0;
 }
 
 .user-avatar {
-  width: 120rpx;
-  height: 120rpx;
-}
-
-.user-card-main {
-  flex: 1;
-  margin-left: 28rpx;
-  min-width: 0;
+  width: 200rpx;
+  height: 200rpx;
+  display: block;
 }
 
 .user-name {
-  font-size: 34rpx;
+  margin-top: 32rpx;
+  font-size: 38rpx;
   font-weight: 600;
-  color: #1d1d1d;
-  line-height: 1.4;
+  color: #141414;
+  letter-spacing: 1rpx;
+  line-height: 1.35;
 }
 
-.user-logged-row {
-  margin-top: 12rpx;
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.user-label {
-  font-size: 24rpx;
-  color: #8b8b8b;
-}
-
-.logout-row {
-  padding: 8rpx 0 8rpx 16rpx;
-}
-
-.logout-row--active {
-  opacity: 0.7;
-}
-
-.logout-row__text {
-  font-size: 24rpx;
-  color: #0052d9;
+.user-edit-tip {
+  margin-top: 16rpx;
+  font-size: 22rpx;
+  color: #c4c4c8;
+  letter-spacing: 0.5rpx;
 }
 
 .menu-section {
   flex: 1;
-  padding: 24rpx 24rpx 32rpx;
+  padding: 24rpx 32rpx 32rpx;
   box-sizing: border-box;
   min-height: 0;
 }
 
 .menu-group {
   background-color: #ffffff;
-  border-radius: 24rpx;
+  border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4rpx 24rpx rgba(0, 0, 0, 0.035);
 }
 
 .menu-cell {

@@ -53,6 +53,7 @@ export default {
     };
   },
   onShow() {
+    useAppStore().hydrateFromStorage();
     this.loadFavorites();
   },
   methods: {

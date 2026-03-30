@@ -1,12 +1,15 @@
 <template>
   <view class="nav-bar" :style="{ paddingTop: statusBarHeight + 'px' }">
     <view class="nav-bar__row">
-      <view v-if="showBack" class="nav-bar__back" @click="onBack">
-        <text class="nav-bar__back-icon">‹</text>
+      <view class="nav-bar__side nav-bar__side--left">
+        <view v-if="showBack" class="nav-bar__back" @click="onBack">
+          <text class="nav-bar__back-icon">‹</text>
+        </view>
       </view>
-      <view v-else class="nav-bar__back nav-bar__back--placeholder" />
-      <text class="nav-bar__title">{{ title }}</text>
-      <view class="nav-bar__right" />
+      <view class="nav-bar__title-wrap">
+        <text class="nav-bar__title">{{ title }}</text>
+      </view>
+      <view class="nav-bar__side nav-bar__side--right" />
     </view>
   </view>
 </template>
@@ -46,27 +49,34 @@ export default {
 .nav-bar__row {
   height: 88rpx;
   display: flex;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  position: relative;
   border-bottom: 1rpx solid #eeeeee;
 }
 
-.nav-bar__back {
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
+.nav-bar__side {
   width: 88rpx;
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 2;
+  min-height: 88rpx;
 }
 
-.nav-bar__back--placeholder {
+.nav-bar__side--left {
+  justify-content: flex-start;
+}
+
+.nav-bar__side--right {
   pointer-events: none;
-  opacity: 0;
+}
+
+.nav-bar__back {
+  width: 88rpx;
+  height: 88rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .nav-bar__back-icon {
@@ -76,18 +86,24 @@ export default {
   margin-left: 8rpx;
 }
 
+.nav-bar__title-wrap {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8rpx;
+  box-sizing: border-box;
+}
+
 .nav-bar__title {
   font-size: 34rpx;
   font-weight: 600;
   color: #1d1d1d;
-  max-width: 70%;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
   text-align: center;
-}
-
-.nav-bar__right {
-  width: 88rpx;
 }
 </style>
