@@ -1,9 +1,25 @@
-node_moudles
+# Dependencies
+node_modules/
+app/node_modules/
+
+# Environment — 勿提交密钥，修改后执行: npm run sync-env
 .env
 .env.local
+.env.*.local
+
+# 小程序生成配置
 miniprogram_npm
 miniprogram/config/env.ts
-node_modules
-app/node_modules
+
+# 构建产物
 app/dist
 app/unpackage
+
+# 系统与日志
+.DS_Store
+Thumbs.db
+*.log
+npm-debug.log*
+
+# 历史拼写目录（若本地存在）
+node_moudles

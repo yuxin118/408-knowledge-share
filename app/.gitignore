@@ -1,0 +1,8 @@
+# uni-app / HBuilderX 构建输出
+unpackage/
+
+# 若曾在 app 目录放本地环境文件（正式用法见仓库根目录 .env）
+.env
+.env.local
+
+.hbuilderx/
