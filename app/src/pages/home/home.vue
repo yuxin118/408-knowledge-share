@@ -37,6 +37,8 @@
 
       <view class="bottom-placeholder"></view>
     </scroll-view>
+    <!-- 自定义tabbar -->
+    <custom-tab-bar />
   </view>
 </template>
 

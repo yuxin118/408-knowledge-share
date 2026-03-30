@@ -104,6 +104,9 @@
         </view>
       </view>
     </view>
+    
+    <!-- 自定义tabbar -->
+    <custom-tab-bar />
   </view>
 </template>
 

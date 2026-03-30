@@ -29,8 +29,28 @@ if (typeof uni !== "undefined" && uni && uni.requireGlobal) {
 if (uni.restoreGlobal) {
   uni.restoreGlobal(Vue, weex, plus, setTimeout, clearTimeout, setInterval, clearInterval);
 }
-(function(vue) {
+(function(vue, shared) {
   "use strict";
+  const UNI_STORAGE_LOCALE = "UNI_LOCALE";
+  const I18N_JSON_DELIMITERS = ["%", "%"];
+  const SCHEME_RE = /^([a-z-]+:)?\/\//i;
+  const DATA_RE = /^data:.*,.*/;
+  function hasLeadingSlash(str) {
+    return str.indexOf("/") === 0;
+  }
+  function addLeadingSlash(str) {
+    return hasLeadingSlash(str) ? str : "/" + str;
+  }
+  function once(fn, ctx = null) {
+    let res;
+    return (...args) => {
+      if (fn) {
+        res = fn.apply(ctx, args);
+        fn = null;
+      }
+      return res;
+    };
+  }
   function formatAppLog(type, filename, ...args) {
     if (uni.__log__) {
       uni.__log__(type, filename, ...args);
@@ -41,6 +61,660 @@ if (uni.restoreGlobal) {
   function resolveEasycom(component, easycom) {
     return typeof component === "string" ? easycom : component;
   }
+  /*!
+    * vue-router v4.4.4
+    * (c) 2024 Eduardo San Martin Morote
+    * @license MIT
+    */
+  var NavigationType;
+  (function(NavigationType2) {
+    NavigationType2["pop"] = "pop";
+    NavigationType2["push"] = "push";
+  })(NavigationType || (NavigationType = {}));
+  var NavigationDirection;
+  (function(NavigationDirection2) {
+    NavigationDirection2["back"] = "back";
+    NavigationDirection2["forward"] = "forward";
+    NavigationDirection2["unknown"] = "";
+  })(NavigationDirection || (NavigationDirection = {}));
+  var NavigationFailureType;
+  (function(NavigationFailureType2) {
+    NavigationFailureType2[NavigationFailureType2["aborted"] = 4] = "aborted";
+    NavigationFailureType2[NavigationFailureType2["cancelled"] = 8] = "cancelled";
+    NavigationFailureType2[NavigationFailureType2["duplicated"] = 16] = "duplicated";
+  })(NavigationFailureType || (NavigationFailureType = {}));
+  const routeLocationKey = Symbol("route location");
+  function useRoute(_name) {
+    return vue.inject(routeLocationKey);
+  }
+  const isObject = (val) => val !== null && typeof val === "object";
+  const defaultDelimiters = ["{", "}"];
+  class BaseFormatter {
+    constructor() {
+      this._caches = /* @__PURE__ */ Object.create(null);
+    }
+    interpolate(message, values, delimiters = defaultDelimiters) {
+      if (!values) {
+        return [message];
+      }
+      let tokens = this._caches[message];
+      if (!tokens) {
+        tokens = parse(message, delimiters);
+        this._caches[message] = tokens;
+      }
+      return compile(tokens, values);
+    }
+  }
+  const RE_TOKEN_LIST_VALUE = /^(?:\d)+/;
+  const RE_TOKEN_NAMED_VALUE = /^(?:\w)+/;
+  function parse(format, [startDelimiter, endDelimiter]) {
+    const tokens = [];
+    let position = 0;
+    let text = "";
+    while (position < format.length) {
+      let char = format[position++];
+      if (char === startDelimiter) {
+        if (text) {
+          tokens.push({ type: "text", value: text });
+        }
+        text = "";
+        let sub = "";
+        char = format[position++];
+        while (char !== void 0 && char !== endDelimiter) {
+          sub += char;
+          char = format[position++];
+        }
+        const isClosed = char === endDelimiter;
+        const type = RE_TOKEN_LIST_VALUE.test(sub) ? "list" : isClosed && RE_TOKEN_NAMED_VALUE.test(sub) ? "named" : "unknown";
+        tokens.push({ value: sub, type });
+      } else {
+        text += char;
+      }
+    }
+    text && tokens.push({ type: "text", value: text });
+    return tokens;
+  }
+  function compile(tokens, values) {
+    const compiled = [];
+    let index = 0;
+    const mode = Array.isArray(values) ? "list" : isObject(values) ? "named" : "unknown";
+    if (mode === "unknown") {
+      return compiled;
+    }
+    while (index < tokens.length) {
+      const token = tokens[index];
+      switch (token.type) {
+        case "text":
+          compiled.push(token.value);
+          break;
+        case "list":
+          compiled.push(values[parseInt(token.value, 10)]);
+          break;
+        case "named":
+          if (mode === "named") {
+            compiled.push(values[token.value]);
+          } else {
+            {
+              console.warn(`Type of token '${token.type}' and format of value '${mode}' don't match!`);
+            }
+          }
+          break;
+        case "unknown":
+          {
+            console.warn(`Detect 'unknown' type of token!`);
+          }
+          break;
+      }
+      index++;
+    }
+    return compiled;
+  }
+  const LOCALE_ZH_HANS = "zh-Hans";
+  const LOCALE_ZH_HANT = "zh-Hant";
+  const LOCALE_EN = "en";
+  const LOCALE_FR = "fr";
+  const LOCALE_ES = "es";
+  const hasOwnProperty = Object.prototype.hasOwnProperty;
+  const hasOwn = (val, key) => hasOwnProperty.call(val, key);
+  const defaultFormatter = new BaseFormatter();
+  function include(str, parts) {
+    return !!parts.find((part) => str.indexOf(part) !== -1);
+  }
+  function startsWith(str, parts) {
+    return parts.find((part) => str.indexOf(part) === 0);
+  }
+  function normalizeLocale(locale, messages) {
+    if (!locale) {
+      return;
+    }
+    locale = locale.trim().replace(/_/g, "-");
+    if (messages && messages[locale]) {
+      return locale;
+    }
+    locale = locale.toLowerCase();
+    if (locale === "chinese") {
+      return LOCALE_ZH_HANS;
+    }
+    if (locale.indexOf("zh") === 0) {
+      if (locale.indexOf("-hans") > -1) {
+        return LOCALE_ZH_HANS;
+      }
+      if (locale.indexOf("-hant") > -1) {
+        return LOCALE_ZH_HANT;
+      }
+      if (include(locale, ["-tw", "-hk", "-mo", "-cht"])) {
+        return LOCALE_ZH_HANT;
+      }
+      return LOCALE_ZH_HANS;
+    }
+    let locales = [LOCALE_EN, LOCALE_FR, LOCALE_ES];
+    if (messages && Object.keys(messages).length > 0) {
+      locales = Object.keys(messages);
+    }
+    const lang = startsWith(locale, locales);
+    if (lang) {
+      return lang;
+    }
+  }
+  class I18n {
+    constructor({ locale, fallbackLocale, messages, watcher, formater: formater2 }) {
+      this.locale = LOCALE_EN;
+      this.fallbackLocale = LOCALE_EN;
+      this.message = {};
+      this.messages = {};
+      this.watchers = [];
+      if (fallbackLocale) {
+        this.fallbackLocale = fallbackLocale;
+      }
+      this.formater = formater2 || defaultFormatter;
+      this.messages = messages || {};
+      this.setLocale(locale || LOCALE_EN);
+      if (watcher) {
+        this.watchLocale(watcher);
+      }
+    }
+    setLocale(locale) {
+      const oldLocale = this.locale;
+      this.locale = normalizeLocale(locale, this.messages) || this.fallbackLocale;
+      if (!this.messages[this.locale]) {
+        this.messages[this.locale] = {};
+      }
+      this.message = this.messages[this.locale];
+      if (oldLocale !== this.locale) {
+        this.watchers.forEach((watcher) => {
+          watcher(this.locale, oldLocale);
+        });
+      }
+    }
+    getLocale() {
+      return this.locale;
+    }
+    watchLocale(fn) {
+      const index = this.watchers.push(fn) - 1;
+      return () => {
+        this.watchers.splice(index, 1);
+      };
+    }
+    add(locale, message, override = true) {
+      const curMessages = this.messages[locale];
+      if (curMessages) {
+        if (override) {
+          Object.assign(curMessages, message);
+        } else {
+          Object.keys(message).forEach((key) => {
+            if (!hasOwn(curMessages, key)) {
+              curMessages[key] = message[key];
+            }
+          });
+        }
+      } else {
+        this.messages[locale] = message;
+      }
+    }
+    f(message, values, delimiters) {
+      return this.formater.interpolate(message, values, delimiters).join("");
+    }
+    t(key, locale, values) {
+      let message = this.message;
+      if (typeof locale === "string") {
+        locale = normalizeLocale(locale, this.messages);
+        locale && (message = this.messages[locale]);
+      } else {
+        values = locale;
+      }
+      if (!hasOwn(message, key)) {
+        console.warn(`Cannot translate the value of keypath ${key}. Use the value of keypath as default.`);
+        return key;
+      }
+      return this.formater.interpolate(message[key], values).join("");
+    }
+  }
+  function watchAppLocale(appVm, i18n2) {
+    if (appVm.$watchLocale) {
+      appVm.$watchLocale((newLocale) => {
+        i18n2.setLocale(newLocale);
+      });
+    } else {
+      appVm.$watch(() => appVm.$locale, (newLocale) => {
+        i18n2.setLocale(newLocale);
+      });
+    }
+  }
+  function getDefaultLocale() {
+    if (typeof uni !== "undefined" && uni.getLocale) {
+      return uni.getLocale();
+    }
+    if (typeof global !== "undefined" && global.getLocale) {
+      return global.getLocale();
+    }
+    return LOCALE_EN;
+  }
+  function initVueI18n(locale, messages = {}, fallbackLocale, watcher) {
+    if (typeof locale !== "string") {
+      const options = [
+        messages,
+        locale
+      ];
+      locale = options[0];
+      messages = options[1];
+    }
+    if (typeof locale !== "string") {
+      locale = getDefaultLocale();
+    }
+    if (typeof fallbackLocale !== "string") {
+      fallbackLocale = typeof __uniConfig !== "undefined" && __uniConfig.fallbackLocale || LOCALE_EN;
+    }
+    const i18n2 = new I18n({
+      locale,
+      fallbackLocale,
+      messages,
+      watcher
+    });
+    let t = (key, values) => {
+      if (typeof getApp !== "function") {
+        t = function(key2, values2) {
+          return i18n2.t(key2, values2);
+        };
+      } else {
+        let isWatchedAppLocale = false;
+        t = function(key2, values2) {
+          const appVm = getApp().$vm;
+          if (appVm) {
+            appVm.$locale;
+            if (!isWatchedAppLocale) {
+              isWatchedAppLocale = true;
+              watchAppLocale(appVm, i18n2);
+            }
+          }
+          return i18n2.t(key2, values2);
+        };
+      }
+      return t(key, values);
+    };
+    return {
+      i18n: i18n2,
+      f(message, values, delimiters) {
+        return i18n2.f(message, values, delimiters);
+      },
+      t(key, values) {
+        return t(key, values);
+      },
+      add(locale2, message, override = true) {
+        return i18n2.add(locale2, message, override);
+      },
+      watch(fn) {
+        return i18n2.watchLocale(fn);
+      },
+      getLocale() {
+        return i18n2.getLocale();
+      },
+      setLocale(newLocale) {
+        return i18n2.setLocale(newLocale);
+      }
+    };
+  }
+  function isI18nStr(value, delimiters) {
+    return value.indexOf(delimiters[0]) > -1;
+  }
+  const isEnableLocale = /* @__PURE__ */ once(
+    () => typeof __uniConfig !== "undefined" && __uniConfig.locales && !!Object.keys(__uniConfig.locales).length
+  );
+  let i18n;
+  function getLocaleMessage() {
+    const locale = uni.getLocale();
+    const locales = __uniConfig.locales;
+    return locales[locale] || locales[__uniConfig.fallbackLocale] || locales.en || {};
+  }
+  function formatI18n(message) {
+    if (isI18nStr(message, I18N_JSON_DELIMITERS)) {
+      return useI18n().f(message, getLocaleMessage(), I18N_JSON_DELIMITERS);
+    }
+    return message;
+  }
+  function resolveJsonObj(jsonObj, names) {
+    if (names.length === 1) {
+      if (jsonObj) {
+        const _isI18nStr = (value2) => shared.isString(value2) && isI18nStr(value2, I18N_JSON_DELIMITERS);
+        const _name = names[0];
+        let filterJsonObj = [];
+        if (shared.isArray(jsonObj) && (filterJsonObj = jsonObj.filter((item) => _isI18nStr(item[_name]))).length) {
+          return filterJsonObj;
+        }
+        const value = jsonObj[names[0]];
+        if (_isI18nStr(value)) {
+          return jsonObj;
+        }
+      }
+      return;
+    }
+    const name = names.shift();
+    return resolveJsonObj(jsonObj && jsonObj[name], names);
+  }
+  function defineI18nProperty(obj, names) {
+    const jsonObj = resolveJsonObj(obj, names);
+    if (!jsonObj) {
+      return false;
+    }
+    const prop = names[names.length - 1];
+    if (shared.isArray(jsonObj)) {
+      jsonObj.forEach((item) => defineI18nProperty(item, [prop]));
+    } else {
+      let value = jsonObj[prop];
+      Object.defineProperty(jsonObj, prop, {
+        get() {
+          return formatI18n(value);
+        },
+        set(v2) {
+          value = v2;
+        }
+      });
+    }
+    return true;
+  }
+  function useI18n() {
+    if (!i18n) {
+      let locale;
+      {
+        {
+          locale = navigator.cookieEnabled && window.localStorage && localStorage[UNI_STORAGE_LOCALE] || __uniConfig.locale || navigator.language;
+        }
+      }
+      i18n = initVueI18n(locale);
+      if (isEnableLocale()) {
+        const localeKeys = Object.keys(__uniConfig.locales || {});
+        if (localeKeys.length) {
+          localeKeys.forEach(
+            (locale2) => i18n.add(locale2, __uniConfig.locales[locale2])
+          );
+        }
+        i18n.setLocale(locale);
+      }
+    }
+    return i18n;
+  }
+  function initTabBarI18n(tabBar2) {
+    if (isEnableLocale() && tabBar2.list) {
+      tabBar2.list.forEach((item) => {
+        defineI18nProperty(item, ["text"]);
+      });
+    }
+    if (isEnableLocale() && tabBar2.midButton) {
+      defineI18nProperty(tabBar2.midButton, ["text"]);
+    }
+    return tabBar2;
+  }
+  function getRealRoute(fromRoute, toRoute) {
+    if (toRoute.indexOf("/") === 0) {
+      return toRoute;
+    }
+    if (toRoute.indexOf("./") === 0) {
+      return getRealRoute(fromRoute, toRoute.slice(2));
+    }
+    const toRouteArray = toRoute.split("/");
+    const toRouteLength = toRouteArray.length;
+    let i = 0;
+    for (; i < toRouteLength && toRouteArray[i] === ".."; i++) {
+    }
+    toRouteArray.splice(0, i);
+    toRoute = toRouteArray.join("/");
+    const fromRouteArray = fromRoute.length > 0 ? fromRoute.split("/") : [];
+    fromRouteArray.splice(fromRouteArray.length - i - 1, i + 1);
+    return addLeadingSlash(fromRouteArray.concat(toRouteArray).join("/"));
+  }
+  let tabBar;
+  function useTabBar() {
+    if (!tabBar) {
+      tabBar = __uniConfig.tabBar && vue.reactive(initTabBarI18n(__uniConfig.tabBar));
+    }
+    return tabBar;
+  }
+  const currentPagesMap = /* @__PURE__ */ new Map();
+  function getPage$BasePage(page) {
+    return page.$page;
+  }
+  function getCurrentBasePages() {
+    const curPages = [];
+    const pages = currentPagesMap.values();
+    for (const page of pages) {
+      if (page.$.__isTabBar) {
+        if (page.$.__isActive) {
+          curPages.push(page);
+        }
+      } else {
+        curPages.push(page);
+      }
+    }
+    return curPages;
+  }
+  function addBase(filePath) {
+    const { base: baseUrl } = __uniConfig.router;
+    if (addLeadingSlash(filePath).indexOf(baseUrl) === 0) {
+      return addLeadingSlash(filePath);
+    }
+    return baseUrl + filePath;
+  }
+  function getRealPath(filePath) {
+    const { base, assets } = __uniConfig.router;
+    if (base === "./") {
+      if (filePath.indexOf("./") === 0 && (filePath.includes("/static/") || filePath.indexOf("./" + (assets || "assets") + "/") === 0)) {
+        filePath = filePath.slice(1);
+      }
+    }
+    if (filePath.indexOf("/") === 0) {
+      if (filePath.indexOf("//") === 0) {
+        filePath = "https:" + filePath;
+      } else {
+        return addBase(filePath.slice(1));
+      }
+    }
+    if (SCHEME_RE.test(filePath) || DATA_RE.test(filePath) || filePath.indexOf("blob:") === 0) {
+      return filePath;
+    }
+    const pages = getCurrentBasePages();
+    if (pages.length) {
+      return addBase(
+        getRealRoute(
+          getPage$BasePage(pages[pages.length - 1]).route,
+          filePath
+        ).slice(1)
+      );
+    }
+    return filePath;
+  }
+  const _export_sfc = (sfc, props) => {
+    const target = sfc.__vccOpts || sfc;
+    for (const [key, val] of props) {
+      target[key] = val;
+    }
+    return target;
+  };
+  const _sfc_main$8 = {
+    name: "CustomTabBar",
+    props: {
+      selected: {
+        type: Number,
+        default: 0
+      },
+      showIcon: {
+        type: Boolean,
+        default: true
+      },
+      direction: {
+        type: String,
+        default: "horizontal"
+      }
+    },
+    setup(props, { emit }) {
+      const tabBar2 = useTabBar();
+      const route = useRoute();
+      const hasTabBar = vue.computed(() => tabBar2.list && tabBar2.list.length);
+      const selectedIndex = vue.ref(props.selected);
+      vue.watch(() => props.selected, (value) => selectedIndex.value = value);
+      vue.watch(() => selectedIndex.value, (value) => tabBar2.selectedIndex = value);
+      vue.watch(() => {
+        const meta = route.meta;
+        return [meta.isTabBar, meta.route];
+      }, ([isTabBar, pagePath]) => {
+        if (isTabBar) {
+          const index = tabBar2.list.findIndex((item) => pagePath === item.pagePath);
+          if (index > -1) {
+            selectedIndex.value = index;
+          }
+        }
+      });
+      function switchTab(item, index) {
+        selectedIndex.value = index;
+        const detail = {
+          index,
+          text: item.text,
+          pagePath: item.pagePath
+        };
+        emit("onTabItemTap", detail);
+      }
+      return {
+        tabBar: tabBar2,
+        getRealPath,
+        selectedIndex,
+        hasTabBar,
+        showTabBar: true,
+        switchTab
+      };
+    }
+  };
+  function _sfc_render$8(_ctx, _cache, $props, $setup, $data, $options) {
+    const _component_uni_tabbar = vue.resolveComponent("uni-tabbar");
+    return $setup.hasTabBar ? vue.withDirectives((vue.openBlock(), vue.createBlock(
+      _component_uni_tabbar,
+      { key: 0 },
+      {
+        default: vue.withCtx(() => [
+          vue.createElementVNode(
+            "div",
+            {
+              style: vue.normalizeStyle({
+                "flex-direction": $props.direction === "vertical" ? "column" : "row",
+                backgroundColor: $setup.tabBar.backgroundColor
+              }),
+              class: "uni-tabbar"
+            },
+            [
+              (vue.openBlock(true), vue.createElementBlock(
+                vue.Fragment,
+                null,
+                vue.renderList($setup.tabBar.list, (item, index) => {
+                  return vue.openBlock(), vue.createElementBlock(
+                    vue.Fragment,
+                    {
+                      key: item.pagePath
+                    },
+                    [
+                      item.visible !== false ? (vue.openBlock(), vue.createElementBlock("div", {
+                        key: 0,
+                        class: "uni-tabbar__item",
+                        onClick: ($event) => $setup.switchTab(item, index)
+                      }, [
+                        vue.createElementVNode("div", { class: "uni-tabbar__bd" }, [
+                          $props.showIcon && item.iconPath ? (vue.openBlock(), vue.createElementBlock(
+                            "div",
+                            {
+                              key: 0,
+                              class: vue.normalizeClass([{ "uni-tabbar__icon__diff": !item.text }, "uni-tabbar__icon"])
+                            },
+                            [
+                              vue.createElementVNode("img", {
+                                src: $setup.getRealPath(
+                                  $setup.selectedIndex === index ? item.selectedIconPath : item.iconPath
+                                )
+                              }, null, 8, ["src"]),
+                              item.redDot ? (vue.openBlock(), vue.createElementBlock(
+                                "div",
+                                {
+                                  key: 0,
+                                  class: vue.normalizeClass([{ "uni-tabbar__badge": !!item.badge }, "uni-tabbar__reddot"])
+                                },
+                                vue.toDisplayString(item.badge),
+                                3
+                                /* TEXT, CLASS */
+                              )) : vue.createCommentVNode("v-if", true)
+                            ],
+                            2
+                            /* CLASS */
+                          )) : vue.createCommentVNode("v-if", true),
+                          item.text ? (vue.openBlock(), vue.createElementBlock(
+                            "div",
+                            {
+                              key: 1,
+                              style: vue.normalizeStyle({
+                                color: $setup.selectedIndex === index ? $setup.tabBar.selectedColor : $setup.tabBar.color,
+                                fontSize: $props.showIcon && item.iconPath ? "10px" : "14px"
+                              }),
+                              class: "uni-tabbar__label"
+                            },
+                            [
+                              vue.createTextVNode(
+                                vue.toDisplayString(item.text) + " ",
+                                1
+                                /* TEXT */
+                              ),
+                              item.redDot && (!$props.showIcon || !item.iconPath) ? (vue.openBlock(), vue.createElementBlock(
+                                "div",
+                                {
+                                  key: 0,
+                                  class: vue.normalizeClass([{ "uni-tabbar__badge": !!item.badge }, "uni-tabbar__reddot"])
+                                },
+                                vue.toDisplayString(item.badge),
+                                3
+                                /* TEXT, CLASS */
+                              )) : vue.createCommentVNode("v-if", true)
+                            ],
+                            4
+                            /* STYLE */
+                          )) : vue.createCommentVNode("v-if", true)
+                        ])
+                      ], 8, ["onClick"])) : vue.createCommentVNode("v-if", true)
+                    ],
+                    64
+                    /* STABLE_FRAGMENT */
+                  );
+                }),
+                128
+                /* KEYED_FRAGMENT */
+              ))
+            ],
+            4
+            /* STYLE */
+          )
+        ]),
+        _: 1
+        /* STABLE */
+      },
+      512
+      /* NEED_PATCH */
+    )), [
+      [vue.vShow, $setup.showTabBar]
+    ]) : vue.createCommentVNode("v-if", true);
+  }
+  const __easycom_1 = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["render", _sfc_render$8], ["__file", "D:/HBuilderX/plugins/uniapp-cli-vite/node_modules/@dcloudio/uni-components/lib/custom-tab-bar/custom-tab-bar.vue"]]);
   const APP_API_BASE_URL = "https://cloud1-5g7zed5883c10006-1414886556.ap-shanghai.app.tcloudbase.com/api-gateway";
   function getApiBaseUrl() {
     if (APP_API_BASE_URL.trim()) {
@@ -202,13 +876,6 @@ if (uni.restoreGlobal) {
     cn: "danger"
   };
   const _imports_1$1 = "/static/icons/info-circle-filled.png";
-  const _export_sfc = (sfc, props) => {
-    const target = sfc.__vccOpts || sfc;
-    for (const [key, val] of props) {
-      target[key] = val;
-    }
-    return target;
-  };
   const _sfc_main$7 = {
     data() {
       return {
@@ -244,7 +911,7 @@ if (uni.restoreGlobal) {
           this.scrollHeight = sys.windowHeight - headerHeight - tabBarHeight - safeBottom;
         }).exec();
       } catch (e) {
-        formatAppLog("error", "at pages/home/home.vue:82", "[home] calc scrollHeight", e);
+        formatAppLog("error", "at pages/home/home.vue:84", "[home] calc scrollHeight", e);
       }
     },
     onShow() {
@@ -293,7 +960,7 @@ if (uni.restoreGlobal) {
           }
           this.subjects = rows.map((r) => this.mapRowToSubject(r));
         } catch (err) {
-          formatAppLog("error", "at pages/home/home.vue:131", "[home] fetchSubjects", err);
+          formatAppLog("error", "at pages/home/home.vue:133", "[home] fetchSubjects", err);
           this.subjects = this.buildFallbackSubjects();
         }
       },
@@ -305,6 +972,7 @@ if (uni.restoreGlobal) {
     }
   };
   function _sfc_render$7(_ctx, _cache, $props, $setup, $data, $options) {
+    const _component_custom_tab_bar = resolveEasycom(vue.resolveDynamicComponent("custom-tab-bar"), __easycom_1);
     return vue.openBlock(), vue.createElementBlock("view", { class: "page-container" }, [
       vue.createElementVNode(
         "view",
@@ -393,7 +1061,8 @@ if (uni.restoreGlobal) {
         ],
         4
         /* STYLE */
-      )
+      ),
+      vue.createVNode(_component_custom_tab_bar)
     ]);
   }
   const PagesHomeHome = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["render", _sfc_render$7], ["__scopeId", "data-v-07e72d3c"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/pages/home/home.vue"]]);
@@ -2154,6 +2823,7 @@ This will fail in production.`);
   };
   function _sfc_render$5(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_nav_bar = resolveEasycom(vue.resolveDynamicComponent("nav-bar"), __easycom_0);
+    const _component_custom_tab_bar = resolveEasycom(vue.resolveDynamicComponent("custom-tab-bar"), __easycom_1);
     return vue.openBlock(), vue.createElementBlock("view", { class: "page-container profile-page" }, [
       vue.createVNode(_component_nav_bar, {
         title: "我的",
@@ -2336,7 +3006,8 @@ This will fail in production.`);
             }, " 提交 ", 8, ["loading"])
           ])
         ])
-      ])) : vue.createCommentVNode("v-if", true)
+      ])) : vue.createCommentVNode("v-if", true),
+      vue.createVNode(_component_custom_tab_bar)
     ]);
   }
   const PagesProfileProfile = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5], ["__scopeId", "data-v-dd383ca2"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/pages/profile/profile.vue"]]);
@@ -3170,4 +3841,4 @@ This will fail in production.`);
   __app__._component.render = () => {
   };
   __app__.mount("#app");
-})(Vue);
+})(Vue, uni.VueShared);

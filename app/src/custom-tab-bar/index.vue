@@ -61,7 +61,7 @@ export default {
 }
 
 .tabbar {
-  height: 98rpx;
+  height: 110rpx;
   display: flex;
   align-items: center;
 }
@@ -92,7 +92,7 @@ export default {
 
 .tab-text {
   margin-top: 6rpx;
-  font-size: 20rpx;
+  font-size: 24rpx;
   line-height: 1.2;
   color: #a6a6a6;
   font-weight: 400;

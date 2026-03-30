@@ -121,11 +121,13 @@
       "list": [
         {
           "pagePath": "pages/home/home",
-          "text": "首页"
+          "text": "首页",
+          "iconPath": "/static/icons/home.png"
         },
         {
           "pagePath": "pages/profile/profile",
-          "text": "我的"
+          "text": "我的",
+          "iconPath": "/static/icons/user.png"
         }
       ],
       "custom": true,
