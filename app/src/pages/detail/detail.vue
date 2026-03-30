@@ -212,8 +212,12 @@ export default {
 <style scoped>
 .page-wrap {
   background-color: #f5f6f7;
+  height: 100vh;
   min-height: 100vh;
+  overflow: hidden;
   box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
 }
 
 .status-block {
@@ -233,7 +237,9 @@ export default {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - env(safe-area-inset-bottom));
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
   padding-bottom: calc(120rpx + env(safe-area-inset-bottom));
   box-sizing: border-box;
 }
@@ -304,7 +310,6 @@ export default {
 .scroll-content {
   flex: 1;
   min-height: 0;
-  height: 0;
   width: 100%;
   box-sizing: border-box;
 }
