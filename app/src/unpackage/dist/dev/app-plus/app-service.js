@@ -548,7 +548,7 @@ if (uni.restoreGlobal) {
     }
     return target;
   };
-  const _sfc_main$8 = {
+  const _sfc_main$9 = {
     name: "CustomTabBar",
     props: {
       selected: {
@@ -601,7 +601,7 @@ if (uni.restoreGlobal) {
       };
     }
   };
-  function _sfc_render$8(_ctx, _cache, $props, $setup, $data, $options) {
+  function _sfc_render$9(_ctx, _cache, $props, $setup, $data, $options) {
     const _component_uni_tabbar = vue.resolveComponent("uni-tabbar");
     return $setup.hasTabBar ? vue.withDirectives((vue.openBlock(), vue.createBlock(
       _component_uni_tabbar,
@@ -714,7 +714,7 @@ if (uni.restoreGlobal) {
       [vue.vShow, $setup.showTabBar]
     ]) : vue.createCommentVNode("v-if", true);
   }
-  const __easycom_1 = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["render", _sfc_render$8], ["__file", "D:/HBuilderX/plugins/uniapp-cli-vite/node_modules/@dcloudio/uni-components/lib/custom-tab-bar/custom-tab-bar.vue"]]);
+  const __easycom_1 = /* @__PURE__ */ _export_sfc(_sfc_main$9, [["render", _sfc_render$9], ["__file", "D:/HBuilderX/plugins/uniapp-cli-vite/node_modules/@dcloudio/uni-components/lib/custom-tab-bar/custom-tab-bar.vue"]]);
   const APP_API_BASE_URL = "https://cloud1-5g7zed5883c10006-1414886556.ap-shanghai.app.tcloudbase.com/api-gateway";
   function getApiBaseUrl() {
     if (APP_API_BASE_URL.trim()) {
@@ -875,8 +875,140 @@ if (uni.restoreGlobal) {
     os: "warning",
     cn: "danger"
   };
+  const TAB_BAR_CONTENT_RPX = 110;
+  function getTabBarTotalHeightPx(sys) {
+    const rpxRatio = sys.screenWidth / 750;
+    const corePx = Math.ceil(TAB_BAR_CONTENT_RPX * rpxRatio);
+    const safeBottom = sys.safeAreaInsets && typeof sys.safeAreaInsets.bottom === "number" ? sys.safeAreaInsets.bottom : 0;
+    return corePx + safeBottom;
+  }
+  const _imports_0$2 = "/static/icons/home.png";
+  const _imports_1$2 = "/static/icons/user.png";
+  const TAB_PAGE_URLS = ["/pages/home/home", "/pages/profile/profile"];
+  const _sfc_main$8 = {
+    props: {
+      /** 当前 Tab 索引�� 首页�� 我的（由��在页面传入） */
+      current: {
+        type: Number,
+        default: 0
+      }
+    },
+    data() {
+      return {
+        tabBarContentRpx: TAB_BAR_CONTENT_RPX,
+        /** 底部安全区（px），来自 uni.getSystemInfoSync().safeAreaInsets.bottom */
+        safeBottomPx: 0
+      };
+    },
+    mounted() {
+      this.applySafeArea();
+    },
+    methods: {
+      applySafeArea() {
+        try {
+          const sys = uni.getSystemInfoSync();
+          const b = sys.safeAreaInsets && typeof sys.safeAreaInsets.bottom === "number" ? sys.safeAreaInsets.bottom : 0;
+          this.safeBottomPx = b;
+        } catch {
+          this.safeBottomPx = 0;
+        }
+      },
+      onTabTap(index) {
+        if (index === this.current)
+          return;
+        const url = TAB_PAGE_URLS[index];
+        if (!url)
+          return;
+        uni.switchTab({
+          url,
+          fail: () => {
+            uni.reLaunch({ url });
+          }
+        });
+      }
+    }
+  };
+  function _sfc_render$8(_ctx, _cache, $props, $setup, $data, $options) {
+    return vue.openBlock(), vue.createElementBlock("view", { class: "tabbar-wrap" }, [
+      vue.createElementVNode(
+        "view",
+        {
+          class: "tabbar",
+          style: vue.normalizeStyle({ height: $data.tabBarContentRpx + "rpx" })
+        },
+        [
+          vue.createElementVNode("view", {
+            class: "tab-item",
+            "hover-class": "tab-item--hover",
+            onClick: _cache[0] || (_cache[0] = ($event) => $options.onTabTap(0))
+          }, [
+            vue.createElementVNode(
+              "image",
+              {
+                class: vue.normalizeClass(["tab-icon", { "tab-icon--active": $props.current === 0 }]),
+                src: _imports_0$2,
+                mode: "aspectFit"
+              },
+              null,
+              2
+              /* CLASS */
+            ),
+            vue.createElementVNode(
+              "text",
+              {
+                class: vue.normalizeClass(["tab-text", { "tab-text--active": $props.current === 0 }])
+              },
+              "首页",
+              2
+              /* CLASS */
+            )
+          ]),
+          vue.createElementVNode("view", {
+            class: "tab-item",
+            "hover-class": "tab-item--hover",
+            onClick: _cache[1] || (_cache[1] = ($event) => $options.onTabTap(1))
+          }, [
+            vue.createElementVNode(
+              "image",
+              {
+                class: vue.normalizeClass(["tab-icon", { "tab-icon--active": $props.current === 1 }]),
+                src: _imports_1$2,
+                mode: "aspectFit"
+              },
+              null,
+              2
+              /* CLASS */
+            ),
+            vue.createElementVNode(
+              "text",
+              {
+                class: vue.normalizeClass(["tab-text", { "tab-text--active": $props.current === 1 }])
+              },
+              "我的",
+              2
+              /* CLASS */
+            )
+          ])
+        ],
+        4
+        /* STYLE */
+      ),
+      vue.createElementVNode(
+        "view",
+        {
+          class: "tabbar-safe-area",
+          style: vue.normalizeStyle({ height: $data.safeBottomPx + "px" })
+        },
+        null,
+        4
+        /* STYLE */
+      )
+    ]);
+  }
+  const CustomTabBar = /* @__PURE__ */ _export_sfc(_sfc_main$8, [["render", _sfc_render$8], ["__scopeId", "data-v-8c8534df"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/components/custom-tab-bar/index.vue"]]);
   const _imports_1$1 = "/static/icons/info-circle-filled.png";
   const _sfc_main$7 = {
+    components: { CustomTabBar },
     data() {
       return {
         headerPaddingTop: "24px",
@@ -901,31 +1033,22 @@ if (uni.restoreGlobal) {
     },
     onReady() {
       try {
+        const sys = uni.getSystemInfoSync();
         const query = uni.createSelectorQuery().in(this);
-        query.select(".header").boundingClientRect((headerRect) => {
-          const sys = uni.getSystemInfoSync();
-          const rpxRatio = sys.screenWidth / 750;
-          const tabBarHeight = Math.ceil(98 * rpxRatio);
-          const safeBottom = sys.safeAreaInsets && sys.safeAreaInsets.bottom ? sys.safeAreaInsets.bottom : 0;
-          const headerHeight = headerRect ? headerRect.height : 80;
-          this.scrollHeight = sys.windowHeight - headerHeight - tabBarHeight - safeBottom;
-        }).exec();
+        query.select(".header").boundingClientRect();
+        query.select(".tabbar-wrap").boundingClientRect();
+        query.exec((res) => {
+          const headerRect = res && res[0];
+          const tabRect = res && res[1];
+          const headerHeight = headerRect && headerRect.height ? headerRect.height : 80;
+          const tabBarTotalPx = tabRect && tabRect.height > 0 ? tabRect.height : getTabBarTotalHeightPx(sys);
+          this.scrollHeight = sys.windowHeight - headerHeight - tabBarTotalPx;
+        });
       } catch (e) {
-        formatAppLog("error", "at pages/home/home.vue:84", "[home] calc scrollHeight", e);
+        formatAppLog("error", "at pages/home/home.vue:89", "[home] calc scrollHeight", e);
       }
     },
-    onShow() {
-      this.updateTabBar(0);
-    },
     methods: {
-      updateTabBar(index) {
-        const bar = typeof this.getTabBar === "function" ? this.getTabBar() : null;
-        if (bar && typeof bar.setData === "function") {
-          bar.setData({ selected: index });
-        } else if (bar && bar.$vm) {
-          bar.$vm.selected = index;
-        }
-      },
       mapRowToSubject(row) {
         const id = row.subject_id || row.id;
         const ui = SUBJECT_UI[id] || SUBJECT_UI.ds;
@@ -960,7 +1083,7 @@ if (uni.restoreGlobal) {
           }
           this.subjects = rows.map((r) => this.mapRowToSubject(r));
         } catch (err) {
-          formatAppLog("error", "at pages/home/home.vue:133", "[home] fetchSubjects", err);
+          formatAppLog("error", "at pages/home/home.vue:127", "[home] fetchSubjects", err);
           this.subjects = this.buildFallbackSubjects();
         }
       },
@@ -1062,7 +1185,7 @@ if (uni.restoreGlobal) {
         4
         /* STYLE */
       ),
-      vue.createVNode(_component_custom_tab_bar)
+      vue.createVNode(_component_custom_tab_bar, { current: 0 })
     ]);
   }
   const PagesHomeHome = /* @__PURE__ */ _export_sfc(_sfc_main$7, [["render", _sfc_render$7], ["__scopeId", "data-v-07e72d3c"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/pages/home/home.vue"]]);
@@ -2646,7 +2769,7 @@ This will fail in production.`);
   const _imports_2 = "/static/icons/edit.png";
   const ABOUT_DIALOG_CONTENT = "本应用中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。\n\n如有疑问请联系wx：blingc_l";
   const _sfc_main$5 = {
-    components: { NavBar: __easycom_0 },
+    components: { NavBar: __easycom_0, CustomTabBar },
     data() {
       return {
         nickName: "",
@@ -2679,18 +2802,9 @@ This will fail in production.`);
     },
     onShow() {
       useAppStore().hydrateFromStorage();
-      this.updateTabBar(1);
       this.syncFromStore();
     },
     methods: {
-      updateTabBar(index) {
-        const bar = typeof this.getTabBar === "function" ? this.getTabBar() : null;
-        if (bar && typeof bar.setData === "function") {
-          bar.setData({ selected: index });
-        } else if (bar && bar.$vm) {
-          bar.$vm.selected = index;
-        }
-      },
       syncFromStore() {
         const appStore = useAppStore();
         if (appStore.userInfo) {
@@ -3007,7 +3121,7 @@ This will fail in production.`);
           ])
         ])
       ])) : vue.createCommentVNode("v-if", true),
-      vue.createVNode(_component_custom_tab_bar)
+      vue.createVNode(_component_custom_tab_bar, { current: 1 })
     ]);
   }
   const PagesProfileProfile = /* @__PURE__ */ _export_sfc(_sfc_main$5, [["render", _sfc_render$5], ["__scopeId", "data-v-dd383ca2"], ["__file", "E:/Project/408_knowledge_share_v2/app/src/pages/profile/profile.vue"]]);

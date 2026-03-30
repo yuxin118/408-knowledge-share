@@ -37,16 +37,18 @@
 
       <view class="bottom-placeholder"></view>
     </scroll-view>
-    <!-- 自定义tabbar -->
-    <custom-tab-bar />
+    <custom-tab-bar :current="0" />
   </view>
 </template>
 
 <script>
 import { fetchSubjects } from '@/api/knowledge';
 import { SUBJECT_UI, SUBJECT_FALLBACK, subjectIconUrl } from '@/utils/subject-ui';
+import { getTabBarTotalHeightPx } from '@/utils/tab-bar.js';
+import CustomTabBar from '@/components/custom-tab-bar/index.vue';
 
 export default {
+  components: { CustomTabBar },
   data() {
     return {
       headerPaddingTop: '24px',
@@ -71,31 +73,23 @@ export default {
   },
   onReady() {
     try {
+      const sys = uni.getSystemInfoSync();
       const query = uni.createSelectorQuery().in(this);
-      query.select('.header').boundingClientRect((headerRect) => {
-        const sys = uni.getSystemInfoSync();
-        const rpxRatio = sys.screenWidth / 750;
-        const tabBarHeight = Math.ceil(98 * rpxRatio);
-        const safeBottom = (sys.safeAreaInsets && sys.safeAreaInsets.bottom) ? sys.safeAreaInsets.bottom : 0;
-        const headerHeight = headerRect ? headerRect.height : 80;
-        this.scrollHeight = sys.windowHeight - headerHeight - tabBarHeight - safeBottom;
-      }).exec();
+      query.select('.header').boundingClientRect();
+      query.select('.tabbar-wrap').boundingClientRect();
+      query.exec((res) => {
+        const headerRect = res && res[0];
+        const tabRect = res && res[1];
+        const headerHeight = headerRect && headerRect.height ? headerRect.height : 80;
+        const tabBarTotalPx =
+          tabRect && tabRect.height > 0 ? tabRect.height : getTabBarTotalHeightPx(sys);
+        this.scrollHeight = sys.windowHeight - headerHeight - tabBarTotalPx;
+      });
     } catch (e) {
       console.error('[home] calc scrollHeight', e);
     }
   },
-  onShow() {
-    this.updateTabBar(0);
-  },
   methods: {
-    updateTabBar(index) {
-      const bar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
-      if (bar && typeof bar.setData === 'function') {
-        bar.setData({ selected: index });
-      } else if (bar && bar.$vm) {
-        bar.$vm.selected = index;
-      }
-    },
     mapRowToSubject(row) {
       const id = row.subject_id || row.id;
       const ui = SUBJECT_UI[id] || SUBJECT_UI.ds;

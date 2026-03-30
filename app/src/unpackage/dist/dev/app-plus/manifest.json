@@ -34,6 +34,7 @@
     },
     "popGesture": "close",
     "launchwebview": {
+      "render": "always",
       "id": "1",
       "kernel": "WKWebview"
     },
@@ -88,12 +89,6 @@
       "background": "#ffffff"
     },
     "allowsInlineMediaPlayback": true,
-    "safearea": {
-      "background": "#ffffff",
-      "bottom": {
-        "offset": "auto"
-      }
-    },
     "uni-app": {
       "control": "uni-v3",
       "vueVersion": "3",
@@ -107,49 +102,12 @@
       "webView": {
         "minUserAgentVersion": "49.0"
       }
-    },
-    "tabBar": {
-      "position": "bottom",
-      "color": "#A6A6A6",
-      "selectedColor": "#0052D9",
-      "borderStyle": "rgba(255,255,255,0.4)",
-      "blurEffect": "none",
-      "fontSize": "10px",
-      "iconWidth": "24px",
-      "spacing": "3px",
-      "height": "50px",
-      "list": [
-        {
-          "pagePath": "pages/home/home",
-          "text": "首页",
-          "iconPath": "/static/icons/home.png"
-        },
-        {
-          "pagePath": "pages/profile/profile",
-          "text": "我的",
-          "iconPath": "/static/icons/user.png"
-        }
-      ],
-      "custom": true,
-      "backgroundColor": "#ffffff",
-      "selectedIndex": 0,
-      "shown": true,
-      "child": [
-        "lauchwebview"
-      ],
-      "selected": 0
     }
   },
   "app-harmony": {
     "useragent": {
       "value": "uni-app",
       "concatenate": true
-    },
-    "safearea": {
-      "background": "#ffffff",
-      "bottom": {
-        "offset": "auto"
-      }
     }
   },
   "locale": "zh-Hans",

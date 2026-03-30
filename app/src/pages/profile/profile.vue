@@ -105,21 +105,21 @@
       </view>
     </view>
     
-    <!-- 自定义tabbar -->
-    <custom-tab-bar />
+    <custom-tab-bar :current="1" />
   </view>
 </template>
 
 <script>
 import { useAppStore } from '@/stores/app';
 import NavBar from '@/components/nav-bar/nav-bar.vue';
+import CustomTabBar from '@/components/custom-tab-bar/index.vue';
 import defaultAvatarImg from '@/assets/icons/icon_day.png';
 
 const ABOUT_DIALOG_CONTENT =
   '本应用中的知识点参考了王道408辅导书，加上本人的总结整理而成，用于辅助各位考研er复习。\n\n如有疑问请联系wx：blingc_l';
 
 export default {
-  components: { NavBar },
+  components: { NavBar, CustomTabBar },
   data() {
     return {
       nickName: '',
@@ -152,18 +152,9 @@ export default {
   },
   onShow() {
     useAppStore().hydrateFromStorage();
-    this.updateTabBar(1);
     this.syncFromStore();
   },
   methods: {
-    updateTabBar(index) {
-      const bar = typeof this.getTabBar === 'function' ? this.getTabBar() : null;
-      if (bar && typeof bar.setData === 'function') {
-        bar.setData({ selected: index });
-      } else if (bar && bar.$vm) {
-        bar.$vm.selected = index;
-      }
-    },
     syncFromStore() {
       const appStore = useAppStore();
       if (appStore.userInfo) {
